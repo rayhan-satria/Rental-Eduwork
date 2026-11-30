@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Booking;
+use App\Models\MotorcycleUnit;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class BookingController extends Controller
+{
+    public function create()
+    {
+        //
+    }
+
+    public function store(Request $request)
+    {
+        // 1. Validasi input
+        $request->validate([
+            'motorcycle_unit_id' => 'required|exists:motorcycle_units,id',
+            'start_date' => 'required|date|after:now',
+            'end_date' => 'required|date|after:start_date',
+        ]);
+
+        // 2. Hitung durasi rental
+        $start_date = strtotime($request->start_date);
+        $end_date = strtotime($request->end_date);
+
+        $diff = $end_date - $start_date;
+
+        if ($diff < 86400) { // 24 jam dalam detik
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'end_date' => 'Rental duration must be at least 24 hours.'
+                ]);
+        }
+
+        $duration_days = ceil($diff / 86400);
+
+        // 3. Mulai transaksi database
+        try {
+        $booking = DB::transaction(function () use ($request, $duration_days) {            
+        
+        // 4. Cari unit motor
+        $motorcycle = MotorcycleUnit::where(
+            'id',
+            $request->motorcycle_unit_id
+        )
+            ->lockForUpdate() // Lock the row for update to prevent race conditions
+            ->firstOrFail();
+
+        // 4. Periksa status unit
+        if (
+            $motorcycle->status !== 'available' ||
+            $motorcycle->unit_condition !== 'good'
+        ) {
+            throw new \Exception('Motorcycle unit is not available.');
+        }
+
+        // 5. Hitung total harga
+        $daily_price = $motorcycle->motorcycle->daily_price;
+
+        $total_price = $daily_price * $duration_days;
+
+        // 6. Periksa booking yang bertabrakan
+        $existingBookings = Booking::where(
+            'motorcycle_unit_id',
+            $motorcycle->id
+        )
+            ->where('start_date', '<', $request->end_date)
+            ->where('end_date', '>', $request->start_date)
+            ->where(function ($query) {
+                $query->whereIn('status', [
+                    'waiting_verification',
+                    'approved',
+                    'ongoing'
+                ])
+                ->orWhere(function ($query) {
+                    $query->where('status', 'pending_payment')
+                          ->where('hold_expires_at', '>', now());
+                });
+            })
+            ->exists();
+
+        if ($existingBookings) {
+            throw new \Exception('Motorcycle unit is not available.');
+        }
+
+        // 7. Menyimpan booking ke database
+        $booking = Booking::create([
+            'booking_code' => 'BKG-' . strtoupper(Str::random(10)),
+            'user_id' => $request->user()->id,
+            'motorcycle_unit_id' => $motorcycle->id,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'actual_return_date' => null,
+            'hold_expires_at' => now()->addHours(2), // Hold expires in 2 hours
+            'duration_days' => $duration_days,
+            'daily_price' => $daily_price,
+            'total_price' => $total_price,
+            'late_fee' => 0,
+            'damage_fee' => 0,
+            'status' => 'pending_payment',
+            'notes' => null,
+        ]);
+            return $booking;
+        });
+        }
+            catch (\Exception $e) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'error' => $e->getMessage()
+                    ]);
+
+        }
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Booking created successfully. Please complete the payment within 2 hours.');
+    }
+}
