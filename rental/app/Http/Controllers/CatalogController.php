@@ -11,7 +11,9 @@ class CatalogController extends Controller
     public function index(Request $request)
     {
         $motorcycles = Motorcycle::withCount([
-            'units as available_units_count' => fn ($query) => $query->where('status', 'available'),
+            'units as available_units_count' => fn ($query) => $query
+                ->where('status', 'available')
+                ->where('unit_condition', 'good'),
         ])
             // Cari berdasarkan nama, misalnya "vario" atau "honda beat"
             ->when($request->filled('q'), fn ($query) => $query->whereRaw(
@@ -23,11 +25,30 @@ class CatalogController extends Controller
             // Hanya motor yang masih punya unit tersedia
             ->when($request->boolean('available'), fn ($query) => $query->whereHas(
                 'units',
-                fn ($units) => $units->where('status', 'available')
+                fn ($units) => $units
+                    ->where('status', 'available')
+                    ->where('unit_condition', 'good')
             ))
             ->orderBy('daily_price')
             ->get();
 
         return view('catalog.index', compact('motorcycles'));
+    }
+
+    public function show(Motorcycle $motorcycle)
+    {
+        $motorcycle->loadCount([
+            'units as available_units_count' => fn ($query) => $query
+                ->where('status', 'available')
+                ->where('unit_condition', 'good'),
+        ]);
+
+        $motorcycle->load([
+            'units' => fn ($query) => $query
+                ->where('status', 'available')
+                ->where('unit_condition', 'good'),
+        ]);
+
+        return view('motorcycles.show', compact('motorcycle'));
     }
 }
