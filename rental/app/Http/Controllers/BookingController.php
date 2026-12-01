@@ -10,9 +10,32 @@ use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
-    public function create()
+    public function index()
     {
-        //
+        $bookings = auth()
+            ->user()
+            ->bookings()
+            ->with('motorcycleUnit.motorcycle')
+            ->latest()
+            ->paginate(10);
+
+        return view('bookings.index', compact('bookings'));
+    }
+
+    public function create(MotorcycleUnit $motorcycleUnit)
+    {
+        $motorcycleUnit->load('motorcycle');
+
+        if (
+            $motorcycleUnit->status !== 'available' ||
+            $motorcycleUnit->unit_condition !== 'good'
+        ) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Motorcycle unit is not available.');
+        }
+
+        return view('bookings.create', compact('motorcycleUnit'));
     }
 
     public function store(Request $request)

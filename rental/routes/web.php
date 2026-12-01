@@ -37,9 +37,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings', [BookingController::class, 'store'])
         ->name('bookings.store');
 
-    // Catalog
-    Route::get('/katalog', [CatalogController::class, 'index'])
-        ->name('catalog.index');
 });
 
 // Admin
@@ -56,5 +53,9 @@ Route::middleware(['auth', 'admin'])
         Route::resource('motorcycle-units', MotorcycleUnitController::class)
             ->except('show');
     });
+
+// Catalog
+Route::get('/katalog', [CatalogController::class, 'index'])
+    ->name('catalog.index');
 
 require __DIR__.'/auth.php';
