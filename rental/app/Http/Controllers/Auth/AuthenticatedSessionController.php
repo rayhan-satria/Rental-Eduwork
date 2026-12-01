@@ -28,7 +28,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+                $tujuan = $request->user()->role === 'admin' ? 'admin.motorcycles.index' : 'catalog.index';
+
+        return redirect()->intended(route($tujuan, absolute: false));
     }
 
     /**
