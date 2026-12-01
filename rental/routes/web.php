@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\Admin\MotorcycleController;
 use App\Http\Controllers\Admin\MotorcycleUnitController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
@@ -20,7 +21,9 @@ Route::middleware('auth')->group(function () {
 });
 
 // ===== Admin: kelola armada motor =====
+
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('motorcycles', MotorcycleController::class)->except('show');
         Route::resource('motorcycle-units', MotorcycleUnitController::class)->except('show');
 });
