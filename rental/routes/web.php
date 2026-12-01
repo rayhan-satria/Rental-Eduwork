@@ -58,4 +58,7 @@ Route::middleware(['auth', 'admin'])
 Route::get('/katalog', [CatalogController::class, 'index'])
     ->name('catalog.index');
 
+Route::get('/motorcycles/{motorcycle}', [CatalogController::class, 'show'])
+    ->name('motorcycles.show');
+    
 require __DIR__.'/auth.php';

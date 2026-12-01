@@ -1,0 +1,62 @@
+<footer class="bg-white border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            {{-- Brand --}}
+            <div>
+                <h2 class="text-xl font-bold text-teal-700">
+                    Roda Dua Rental
+                </h2>
+
+                <p class="text-sm text-gray-500 mt-3 leading-relaxed">
+                    Solusi praktis untuk kebutuhan transportasi Anda.
+                    Pilih motor, tentukan jadwal, dan nikmati perjalanan.
+                </p>
+            </div>
+
+            {{-- Navigasi --}}
+            <div>
+                <h3 class="font-semibold text-slate-800 mb-3">
+                    Navigasi
+                </h3>
+
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li>
+                        <a href="{{ route('catalog.index') }}"
+                           class="hover:text-teal-700 transition">
+                            Katalog Motor
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('bookings.index') }}"
+                           class="hover:text-teal-700 transition">
+                            Riwayat Booking
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            {{-- Kontak --}}
+            <div>
+                <h3 class="font-semibold text-slate-800 mb-3">
+                    Informasi
+                </h3>
+
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Butuh bantuan terkait penyewaan?
+                    Hubungi tim Roda Dua Rental untuk informasi lebih lanjut.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="border-t border-gray-200 mt-8 pt-5 text-center">
+            <p class="text-xs text-gray-400">
+                &copy; {{ date('Y') }} Roda Dua Rental.
+                All rights reserved.
+            </p>
+        </div>
+
+    </div>
+</footer>
