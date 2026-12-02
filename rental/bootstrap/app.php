@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => AdminMiddleware::class,
         ]);
+
+        // User yang sudah login lalu membuka /login atau /register
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->role === 'admin'
+            ? route('admin.dashboard')
+            : route('catalog.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
