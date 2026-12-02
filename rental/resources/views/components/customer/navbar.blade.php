@@ -6,7 +6,7 @@
             @auth
                                     <span class="text-gray-700 font-normal">Halo, {{ Auth::user()->name }}</span>
                 @if (Auth::user()->role === 'admin')
-                    <a href="{{ route('admin.motorcycles.index') }}" class="px-4 py-2 rounded-lg bg-teal-700 text-white hover:bg-teal-800">Halaman Admin</a>
+                 <a href="{{ route('admin.dashboard') }}"class="px-4 py-2 rounded-lg bg-teal-700 text-white hover:bg-teal-800">Halaman Admin</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
