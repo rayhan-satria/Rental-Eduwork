@@ -13,7 +13,7 @@
                 @include('admin.units._form')
 
                 <div class="flex gap-3">
-                    <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md">Simpan Perubahan</button>
+                    <button type="submit" class="px-4 py-2 bg-teal-700 text-white rounded-md hover:bg-teal-800">Simpan Perubahan</button>
                     <a href="{{ route('admin.motorcycle-units.index') }}" class="px-4 py-2 text-gray-600">Batal</a>
                 </div>
             </form>
