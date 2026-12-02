@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Unit Motor</h2>
             <a href="{{ route('admin.motorcycle-units.create') }}"
-               class="px-4 py-2 bg-green-600 text-white text-sm rounded-md hover:bg-green-700">
+               class="px-4 py-2 bg-teal-700 text-white text-sm rounded-md hover:bg-teal-800">
                 + Tambah Unit
             </a>
         </div>
@@ -61,7 +61,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex gap-3">
                                         <a href="{{ route('admin.motorcycle-units.edit', $unit) }}"
-                                           class="text-yellow-600 hover:underline">Edit</a>
+                                           class="text-teal-700 font-medium hover:underline">Edit</a>
                                         <form method="POST" action="{{ route('admin.motorcycle-units.destroy', $unit) }}"
                                               onsubmit="return confirm('Hapus unit {{ $unit->license_plate }}?')">
                                             @csrf
