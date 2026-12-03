@@ -1,0 +1,10 @@
+<?php
+
+// Pesan untuk login (bahasa Indonesia)
+return [
+
+    'failed' => 'Email atau password salah.',
+    'password' => 'Password yang kamu masukkan salah.',
+    'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
+
+];
