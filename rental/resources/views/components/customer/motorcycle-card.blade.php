@@ -1,12 +1,12 @@
 <article class="bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col">
     {{-- Foto --}}
     @if ($motorcycle->image_url)
-        <img src="{{ $motorcycle->image_url }}" alt="{{ $motorcycle->full_name }}" class="h-44 w-full object-cover">
+        <img src="{{ $motorcycle->image_url }}" alt="{{ $motorcycle->full_name }}" class="h-60 w-full object-cover">
     @else
-        <div class="h-44 bg-gray-200 flex items-center justify-center text-sm text-gray-600">Belum ada foto</div>
+        <div class="h-60 bg-gray-200 flex items-center justify-center text-sm text-gray-600">Belum ada foto</div>
     @endif
 
-    {{-- Info --}}
+    {{-- Info motor --}}
     <div class="p-4 flex flex-col gap-1">
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-lg font-semibold">{{ $motorcycle->full_name }}</h2>
