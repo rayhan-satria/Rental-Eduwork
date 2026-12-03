@@ -14,7 +14,7 @@ Route::redirect('/', '/katalog');
 
 // Customer dashboard
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return redirect()->route('catalog.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Authenticated users
