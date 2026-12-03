@@ -43,11 +43,7 @@ class CatalogController extends Controller
                 ->where('unit_condition', 'good'),
         ]);
 
-        $motorcycle->load([
-            'units' => fn ($query) => $query
-                ->where('status', 'available')
-                ->where('unit_condition', 'good'),
-        ]);
+        $motorcycle->load('units');
 
         return view('motorcycles.show', compact('motorcycle'));
     }

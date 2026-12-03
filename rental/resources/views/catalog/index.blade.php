@@ -4,6 +4,28 @@
 
 @section('content')
 
+    <!-- Hero Banner -->
+    <div
+        class="relative bg-cover bg-center text-white py-20"
+        style="background-image: url('{{ asset('storage/rental banner.avif') }}')"
+    >
+        {{-- Overlay gelap --}}
+        <div class="absolute inset-0 bg-black/60"></div>
+
+        {{-- Konten --}}
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                Sewa Motor Berkualitas
+            </h1>
+
+            <p class="text-lg text-gray-200 max-w-3xl mx-auto">
+                Temukan motor impianmu untuk perjalanan yang menyenangkan.
+                Pilih dari berbagai jenis motor yang tersedia dan nikmati
+                pengalaman berkendara yang tak terlupakan.
+            </p>
+        </div>
+    </div>
+
     {{-- Isi halaman: filter di kiri, daftar motor di kanan --}}
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
 
