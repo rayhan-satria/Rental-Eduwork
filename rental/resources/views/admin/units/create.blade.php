@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Tambah Unit</x-slot>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tambah Unit Motor</h2>
     </x-slot>

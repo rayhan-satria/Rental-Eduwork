@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Edit Unit</x-slot>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Unit {{ $unit->license_plate }}</h2>
     </x-slot>
