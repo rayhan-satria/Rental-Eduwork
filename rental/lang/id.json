@@ -1,0 +1,29 @@
+{
+    "Profile": "Profil",
+    "Log Out": "Keluar",
+    "Dashboard": "Dashboard",
+    "You're logged in!": "Kamu sudah masuk!",
+
+    "Profile Information": "Informasi Profil",
+    "Update your account's profile information and email address.": "Perbarui nama dan alamat email akun kamu.",
+    "Name": "Nama",
+    "Email": "Email",
+    "Your email address is unverified.": "Alamat email kamu belum diverifikasi.",
+    "Click here to re-send the verification email.": "Klik di sini untuk mengirim ulang email verifikasi.",
+    "A new verification link has been sent to your email address.": "Link verifikasi baru sudah dikirim ke email kamu.",
+    "Save": "Simpan",
+    "Saved.": "Tersimpan.",
+
+    "Update Password": "Ganti Password",
+    "Ensure your account is using a long, random password to stay secure.": "Pakai password yang panjang dan sulit ditebak supaya akun kamu tetap aman.",
+    "Current Password": "Password Sekarang",
+    "New Password": "Password Baru",
+    "Confirm Password": "Ulangi Password",
+    "Password": "Password",
+
+    "Delete Account": "Hapus Akun",
+    "Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.": "Kalau akun dihapus, semua data di dalamnya ikut terhapus permanen. Sebelum menghapus, simpan dulu data yang masih kamu perlukan.",
+    "Are you sure you want to delete your account?": "Yakin mau menghapus akun kamu?",
+    "Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.": "Kalau akun dihapus, semua data di dalamnya ikut terhapus permanen. Masukkan password kamu untuk memastikan kamu benar-benar mau menghapus akun.",
+    "Cancel": "Batal"
+}
