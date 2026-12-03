@@ -10,9 +10,7 @@ use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 
 // Public
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/katalog');
 
 // Customer dashboard
 Route::get('/dashboard', function () {
