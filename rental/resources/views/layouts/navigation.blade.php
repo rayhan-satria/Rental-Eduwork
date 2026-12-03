@@ -22,6 +22,9 @@
                         <x-nav-link :href="route('admin.motorcycle-units.index')" :active="request()->routeIs('admin.motorcycle-units.*')">
                             Unit Motor
                         </x-nav-link>
+                                                <x-nav-link :href="route('catalog.index')">
+                            Lihat Katalog
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -84,6 +87,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.motorcycle-units.index')" :active="request()->routeIs('admin.motorcycle-units.*')">
                     Unit Motor
+                </x-responsive-nav-link>
+                                <x-responsive-nav-link :href="route('catalog.index')">
+                    Lihat Katalog
                 </x-responsive-nav-link>
             @endif
         </div>
