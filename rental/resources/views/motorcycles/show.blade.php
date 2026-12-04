@@ -56,14 +56,20 @@
                         </div>
 
                         {{-- Tombol --}}
-                        @if ($motorcycleUnit->status === 'available' && $motorcycleUnit->unit_condition === 'good')
-                            <a href="{{ route('bookings.create', $motorcycleUnit) }}"
-                                class="shrink-0 py-2 px-4 rounded-lg bg-teal-700 text-white font-semibold text-center hover:bg-teal-800">
-                                Sewa Sekarang
-                            </a>
-                            @else
+                        @if (auth()->check() && auth()->user()->role === 'customer')
+                            @if ($motorcycleUnit->status === 'available' && $motorcycleUnit->unit_condition === 'good')
+                                <a href="{{ route('bookings.create', $motorcycleUnit) }}"
+                                    class="shrink-0 py-2 px-4 rounded-lg bg-teal-700 text-white font-semibold text-center hover:bg-teal-800">
+                                    Sewa Sekarang
+                                </a>
+                                @else
+                                <span class="shrink-0 py-2 px-4 rounded-lg bg-gray-400 text-white font-semibold text-center cursor-not-allowed">
+                                    Tidak Tersedia
+                                </span>
+                            @endif
+                        @else
                             <span class="shrink-0 py-2 px-4 rounded-lg bg-gray-400 text-white font-semibold text-center cursor-not-allowed">
-                                Tidak Tersedia
+                                Login untuk menyewa
                             </span>
                         @endif
                     </div>
