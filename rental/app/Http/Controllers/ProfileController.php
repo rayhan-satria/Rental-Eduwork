@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -26,17 +27,43 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $validated = $request->validated();
+
+        $oldKtp = $user->ktp_image;
+        $oldSim = $user->sim_image;
+
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        if ($request->hasFile('ktp_image')) {
+            $user->ktp_image = $request->file('ktp_image')
+                ->store('documents/ktp', 'public');
+        }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        if ($request->hasFile('sim_image')) {
+            $user->sim_image = $request->file('sim_image')
+                ->store('documents/sim', 'public');
+        }
+
+        $user->save();
+
+        // Hapus file lama setelah database berhasil diperbarui
+        if ($request->hasFile('ktp_image') && $oldKtp) {
+            Storage::disk('public')->delete($oldKtp);
+        }
+
+        if ($request->hasFile('sim_image') && $oldSim) {
+            Storage::disk('public')->delete($oldSim);
+        }
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'profile-updated');
     }
-
     /**
      * Delete the user's account.
      */

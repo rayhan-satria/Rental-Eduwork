@@ -34,6 +34,12 @@
                             Riwayat Booking
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('terms.index') }}"
+                           class="hover:text-teal-700 transition">
+                            Syarat dan Ketentuan
+                        </a>
+                    </li>
                 </ul>
             </div>
 
@@ -47,8 +53,40 @@
                     Butuh bantuan terkait penyewaan?
                     Hubungi tim Roda Dua Rental untuk informasi lebih lanjut.
                 </p>
-            </div>
 
+                <ul class="list-none">
+                    <li class="my-2">    
+                        <a
+                            href="mailto:admin@rental.test"
+                            class="text-sm
+                                text-gray-500 
+                                leading-relaxed 
+                                hover:text-teal-700 
+                                transition
+                                mt-2"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >
+                            Email
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="https://wa.me/6281122334455?text={{ urlencode('Halo, saya ingin menyewa motor. Apakah ada unit tersedia?') }}"
+                            class="text-sm
+                                text-gray-500
+                                leading-relaxed
+                                hover:text-teal-700
+                                transition
+                                mt-2"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >
+                            Whatsapp
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
 
         <div class="border-t border-gray-200 mt-8 pt-5 text-center">

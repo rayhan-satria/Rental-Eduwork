@@ -233,9 +233,9 @@
                 Ketentuan Penyewaan
             </h2>
 
-            <ol class="list-disc list-inside text-sm space-y-1">
+            <ol class="list-decimal list-inside text-sm space-y-1">
                 <li>Identitas Penyewa
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Penyewa wajib menggunakan identitas asli dan sesuai dengan data akun yang terdaftar. </li>
                         <li>Penyewa wajib mengunggah dokumen identitas berupa KTP dan SIM yang masih berlaku. </li>
                         <li>Booking hanya dapat dilakukan oleh akun yang sudah memenuhi persyaratan verifikasi. </li>
@@ -243,7 +243,7 @@
                 </li>
                  
                 <li>Pembayaran
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Penyewa wajib menyelesaikan pembayaran sesuai nominal dan metode yang ditentukan.</li>
                         <li>Pembayaran uang muka (DP) maupun pelunasan harus dilakukan sesuai ketentuan.</li>
                         <li>Bukti pembayaran wajib diunggah untuk proses verifikasi.</li>
@@ -252,7 +252,7 @@
                 </li>
                     
                 <li>Pengambilan Kendaraan
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Penyewa wajib mengambil motor sesuai jadwal yang telah disepakati.</li>
                         <li>Penyewa wajib memeriksa kondisi motor bersama petugas sebelum menerima kendaraan.</li>
                         <li>Kondisi awal kendaraan akan didokumentasikan melalui proses inspeksi bersama.</li>
@@ -260,7 +260,7 @@
                 </li>
 
                 <li>Penggunaan Kendaraan
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Motor hanya boleh digunakan oleh penyewa yang terdaftar.</li>
                         <li>Penyewa wajib menjaga dan menggunakan kendaraan secara bertanggung jawab.</li>
                         <li>Dilarang menggadaikan, menyewakan kembali, atau memindahtangankan kendaraan kepada pihak lain tanpa persetujuan pengelola.</li>
@@ -269,7 +269,7 @@
                 </li>
 
                 <li>Pengembalian Kendaraan
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Motor wajib dikembalikan sesuai tanggal dan waktu yang telah disepakati.</li>
                         <li>Keterlambatan pengembalian dapat dikenakan biaya tambahan sesuai ketentuan denda.</li>
                         <li>Kondisi motor akan diperiksa kembali saat pengambilan.</li>
@@ -278,7 +278,7 @@
                 </li>
 
                 <li>Denda dan Kerusakan
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Keterlambatan pengembalian dikenakan biaya sesuai aturan tarif keterlambatan.</li>
                         <li>Kerusakan atau kehilangan kendaraan akibat kelalaian penyewa dapat dikenakan biaya ganti rugi berdasarkan hasil pemeriksaan.</li>
                         <li>Biaya tambahan wajib diselesaikan sebelum transaki penyewaan dinyatakan selesai.</li>
@@ -286,14 +286,21 @@
                 </li>
 
                 <li>Pembatalan dan Perubahan Jadwal
-                    <ul class="list-decimal list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-gray-500">
                         <li>Pembatalan maupun perubahan jadwal booking mengikuti kebijakan yang berlaku.</li>
                         <li>Pengembalian uang (refund), jika ada, mengikuti ketentuan pengelola rental.</li>
                     </ul>
                 </li>
             </ol>
 
-            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mt-6">
+            <p class="my-4 font-bold">Syarat dan Ketentuan lebih lengkap, silahkan kunjungi halaman berikut:</p>
+            <a href="{{ route('terms.index') }}"
+                class="rounded-lg px-6 py-2 bg-teal-700 text-white font-semibold hover:bg-teal-800 transition"
+            >
+                Syarat dan Ketentuan
+            </a>
+
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mt-4">
                 <label class="flex items-start gap-3">
                     <input 
                         type="checkbox"
