@@ -4,7 +4,12 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto py-8 px-4">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <a href="{{ route('catalog.index') }}"
+        class="text-sm text-teal-700 hover:underline">
+        &larr; Kembali ke katalog
+    </a>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
 
         {{-- Foto --}}
         <div>

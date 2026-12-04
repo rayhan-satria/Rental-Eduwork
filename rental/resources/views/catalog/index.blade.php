@@ -24,6 +24,20 @@
                 pengalaman berkendara yang tak terlupakan.
             </p>
         </div>
+
+        {{-- Ketentuan --}}
+        <div class="absolute bottom-0 left-0 right-0 bg-black/60 py-4 text-center">
+            <a href="{{ route('terms.index') }}"
+                class="bg-teal-800 p-2 rounded-lg"
+            >
+                Syarat dan Ketentuan
+            </a>
+            <p class="text-sm text-gray-200 max-w-3xl mx-auto mt-2">
+                *Syarat dan ketentuan berlaku. Pastikan untuk membaca dan memahami
+                ketentuan sebelum melakukan penyewaan motor.
+            </p>
+
+        </div>
     </div>
 
     {{-- Isi halaman: filter di kiri, daftar motor di kanan --}}

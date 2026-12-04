@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\MotorcycleUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\TermsController;
 use Illuminate\Support\Facades\Route;
 
 // Public
@@ -59,4 +60,7 @@ Route::get('/katalog', [CatalogController::class, 'index'])
 Route::get('/motorcycles/{motorcycle}', [CatalogController::class, 'show'])
     ->name('motorcycles.show');
     
+Route::get('/terms', [TermsController::class, 'index'])
+    ->name('terms.index');
+
 require __DIR__.'/auth.php';
