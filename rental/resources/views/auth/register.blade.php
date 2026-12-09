@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <x-slot name="title">Daftar</x-slot>
+
     <h1 class="text-2xl font-bold">Daftar</h1>
     <p class="mt-1 mb-6 text-sm text-gray-600">Buat akun customer untuk mulai menyewa motor.</p>
 
