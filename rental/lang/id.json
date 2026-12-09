@@ -34,5 +34,15 @@
 
     "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "Terima kasih sudah mendaftar! Sebelum mulai, verifikasi dulu alamat email kamu lewat link yang baru kami kirim. Kalau emailnya belum masuk, kami bisa kirim ulang.",
     "A new verification link has been sent to the email address you provided during registration.": "Link verifikasi baru sudah dikirim ke alamat email yang kamu pakai saat mendaftar.",
-    "Resend Verification Email": "Kirim Ulang Email Verifikasi"
+    "Resend Verification Email": "Kirim Ulang Email Verifikasi",
+        "This is a secure area of the application. Please confirm your password before continuing.": "Ini bagian yang dilindungi. Masukkan password kamu dulu sebelum lanjut.",
+    "Confirm": "Konfirmasi",
+
+    "Phone": "No. HP",
+    "Address": "Alamat",
+    "KTP Image": "Foto KTP",
+    "SIM Image": "Foto SIM",
+    "Your phone number is unverified.": "Nomor HP kamu belum diverifikasi.",
+    "Click here to re-send the verification phone number.": "Klik di sini untuk mengirim ulang verifikasi nomor HP.",
+    "A new verification link has been sent to your phone number.": "Link verifikasi baru sudah dikirim ke nomor HP kamu."
 }
