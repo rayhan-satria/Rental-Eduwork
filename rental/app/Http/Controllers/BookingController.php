@@ -22,6 +22,16 @@ class BookingController extends Controller
         return view('bookings.index', compact('bookings'));
     }
 
+    // Detail satu pesanan. Hanya pemilik pesanan yang boleh melihat.
+    public function show(Booking $booking)
+    {
+        abort_unless($booking->user_id === auth()->id(), 403);
+
+        $booking->load('motorcycleUnit.motorcycle');
+
+        return view('bookings.show', compact('booking'));
+    }
+
     public function create(MotorcycleUnit $motorcycleUnit)
     {
         $motorcycleUnit->load('motorcycle');
@@ -32,7 +42,7 @@ class BookingController extends Controller
         ) {
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Motorcycle unit is not available.');
+                ->with('error', 'Unit motor ini sedang tidak tersedia.');
         }
 
         return view('bookings.create', compact('motorcycleUnit'));
@@ -57,7 +67,7 @@ class BookingController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'end_date' => 'Rental duration must be at least 24 hours.'
+                    'end_date' => 'Durasi sewa minimal 24 jam.'
                 ]);
         }
 
@@ -80,7 +90,7 @@ class BookingController extends Controller
             $motorcycle->status !== 'available' ||
             $motorcycle->unit_condition !== 'good'
         ) {
-            throw new \Exception('Motorcycle unit is not available.');
+            throw new \Exception('Unit motor ini sedang tidak tersedia.');
         }
 
         // 5. Hitung total harga
@@ -109,7 +119,7 @@ class BookingController extends Controller
             ->exists();
 
         if ($existingBookings) {
-            throw new \Exception('Motorcycle unit is not available.');
+            throw new \Exception('Unit motor ini sedang tidak tersedia.');
         }
 
         // 7. Menyimpan booking ke database
@@ -141,7 +151,7 @@ class BookingController extends Controller
 
         }
         return redirect()
-            ->route('dashboard')
-            ->with('success', 'Booking created successfully. Please complete the payment within 2 hours.');
+            ->route('bookings.show', $booking)
+            ->with('success', 'Pesanan berhasil dibuat. Selesaikan pembayaran dalam 2 jam supaya pesanan tidak dibatalkan.');
     }
 }

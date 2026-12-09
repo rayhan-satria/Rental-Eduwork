@@ -35,6 +35,8 @@ Route::middleware('auth')->group(function () {
         ->name('bookings.create');
     Route::post('/bookings', [BookingController::class, 'store'])
         ->name('bookings.store');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+        ->name('bookings.show');
 
 });
 
