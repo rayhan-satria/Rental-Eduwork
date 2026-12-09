@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <x-slot name="title">Masuk</x-slot>
+
     <h1 class="text-2xl font-bold">Masuk</h1>
     <p class="mt-1 mb-6 text-sm text-gray-600">Untuk customer dan admin, satu halaman yang sama.</p>
 
