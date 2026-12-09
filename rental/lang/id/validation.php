@@ -12,6 +12,7 @@ return [
     'numeric' => ':attribute harus berupa angka.',
     'integer' => ':attribute harus berupa bilangan bulat.',
     'image' => ':attribute harus berupa gambar.',
+    'mimes' => ':attribute harus berupa file bertipe: :values.',
     'in' => ':attribute yang dipilih tidak valid.',
     'exists' => ':attribute yang dipilih tidak ditemukan.',
     'lowercase' => ':attribute harus huruf kecil semua.',
@@ -54,6 +55,10 @@ return [
         'unit_condition' => 'Kondisi',
         'motorcycle_id' => 'Jenis motor',
         'description' => 'Deskripsi',
+        'phone_number' => 'No. HP',
+        'address' => 'Alamat',
+        'ktp_image' => 'Foto KTP',
+        'sim_image' => 'Foto SIM',
     ],
 
 ];
