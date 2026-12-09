@@ -141,6 +141,23 @@
             </div>
         @endif
 
+        {{-- Tanggal yang sudah dipesan untuk unit ini --}}
+        @if ($bookedRanges->isNotEmpty())
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm mb-5">
+                <p class="font-semibold text-yellow-800">Unit ini sudah dipesan pada tanggal berikut:</p>
+                <ul class="mt-2 list-disc list-inside text-gray-700">
+                    @foreach ($bookedRanges as $range)
+                        <li>
+                            {{ $range->start_date->translatedFormat('d M Y') }}
+                            sampai
+                            {{ $range->end_date->translatedFormat('d M Y') }}
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="mt-2 text-gray-600">Pilih tanggal di luar jadwal itu.</p>
+            </div>
+        @endif
+
         {{-- Tanggal Mulai --}}
         <div class="mb-5">
             <label for="start_date" class="block font-semibold mb-2">

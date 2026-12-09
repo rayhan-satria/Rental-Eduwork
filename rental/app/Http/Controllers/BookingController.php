@@ -45,7 +45,20 @@ class BookingController extends Controller
                 ->with('error', 'Unit motor ini sedang tidak tersedia.');
         }
 
-        return view('bookings.create', compact('motorcycleUnit'));
+        // Jadwal unit ini yang sudah dipesan orang, supaya customer tahu sebelum memilih tanggal
+        $bookedRanges = Booking::where('motorcycle_unit_id', $motorcycleUnit->id)
+            ->where('end_date', '>=', now())
+            ->where(function ($query) {
+                $query->whereIn('status', ['waiting_verification', 'approved', 'ongoing'])
+                    ->orWhere(function ($query) {
+                        $query->where('status', 'pending_payment')
+                            ->where('hold_expires_at', '>', now());
+                    });
+            })
+            ->orderBy('start_date')
+            ->get(['start_date', 'end_date']);
+
+        return view('bookings.create', compact('motorcycleUnit', 'bookedRanges'));
     }
 
     public function store(Request $request)
@@ -119,7 +132,7 @@ class BookingController extends Controller
             ->exists();
 
         if ($existingBookings) {
-            throw new \Exception('Unit motor ini sedang tidak tersedia.');
+            throw new \Exception('Unit ini sudah dipesan untuk tanggal tersebut. Pilih tanggal lain atau unit lain.');
         }
 
         // 7. Menyimpan booking ke database
