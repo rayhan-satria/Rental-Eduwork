@@ -30,5 +30,9 @@
     "Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.": "Lupa password? Tenang. Masukkan alamat email kamu, nanti kami kirim link untuk membuat password baru.",
     "Email Password Reset Link": "Kirim Link Reset Password",
 
-    "Reset Password": "Simpan Password Baru"
+    "Reset Password": "Simpan Password Baru",
+
+    "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "Terima kasih sudah mendaftar! Sebelum mulai, verifikasi dulu alamat email kamu lewat link yang baru kami kirim. Kalau emailnya belum masuk, kami bisa kirim ulang.",
+    "A new verification link has been sent to the email address you provided during registration.": "Link verifikasi baru sudah dikirim ke alamat email yang kamu pakai saat mendaftar.",
+    "Resend Verification Email": "Kirim Ulang Email Verifikasi"
 }
