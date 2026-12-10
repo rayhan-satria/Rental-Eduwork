@@ -32,7 +32,13 @@ class CatalogController extends Controller
             ->orderBy('daily_price')
             ->get();
 
-        return view('catalog.index', compact('motorcycles'));
+        // Motor yang punya foto, untuk slide di banner (paling banyak 4)
+        $heroMotorcycles = Motorcycle::whereNotNull('image')
+            ->orderBy('daily_price')
+            ->take(4)
+            ->get();
+
+        return view('catalog.index', compact('motorcycles', 'heroMotorcycles'));
     }
 
     public function show(Motorcycle $motorcycle)

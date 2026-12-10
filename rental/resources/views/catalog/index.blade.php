@@ -4,41 +4,112 @@
 
 @section('content')
 
-    <!-- Hero Banner -->
-    <div
-        class="relative bg-cover bg-center text-white py-20"
-        style="background-image: url('{{ asset('storage/rental banner.avif') }}')"
-    >
-        {{-- Overlay gelap --}}
-        <div class="absolute inset-0 bg-black/60"></div>
+    {{-- Banner carousel: berganti otomatis tiap 5 detik --}}
+    <div id="hero-carousel" class="relative text-white overflow-hidden h-[32rem]">
 
-        {{-- Konten --}}
-        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-            <h1 class="text-4xl md:text-5xl font-bold mb-4">
-                Sewa Motor Berkualitas
-            </h1>
-
-            <p class="text-lg text-gray-200 max-w-3xl mx-auto">
-                Temukan motor impianmu untuk perjalanan yang menyenangkan.
-                Pilih dari berbagai jenis motor yang tersedia dan nikmati
-                pengalaman berkendara yang tak terlupakan.
-            </p>
+        {{-- Slide 1: banner utama --}}
+        <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-700 opacity-100"
+            style="background-image: url('{{ asset('storage/rental banner.avif') }}')">
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="relative z-10 h-full max-w-6xl mx-auto px-12 sm:px-16 pb-24 flex flex-col items-center justify-center text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Sewa Motor Berkualitas</h1>
+                <p class="text-lg text-gray-200 max-w-3xl mx-auto">
+                    Temukan motor impianmu untuk perjalanan yang menyenangkan.
+                    Pilih dari berbagai jenis motor yang tersedia dan nikmati
+                    pengalaman berkendara yang tak terlupakan.
+                </p>
+            </div>
         </div>
 
+        {{-- Slide berikutnya: motor dari katalog --}}
+        @foreach ($heroMotorcycles as $heroMotor)
+            <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-700 opacity-0 pointer-events-none"
+                style="background-image: url('{{ $heroMotor->image_url }}')">
+                <div class="absolute inset-0 bg-black/60"></div>
+                <div class="relative z-10 h-full max-w-6xl mx-auto px-12 sm:px-16 pb-24 flex flex-col items-center justify-center text-center">
+                    <p class="text-sm uppercase tracking-widest text-teal-200 mb-2">{{ ucfirst($heroMotor->category) }}</p>
+                    <h2 class="text-4xl md:text-5xl font-bold mb-3">{{ $heroMotor->full_name }}</h2>
+                    <p class="text-lg text-gray-200 mb-6">
+                        Mulai Rp {{ number_format($heroMotor->daily_price, 0, ',', '.') }} per hari
+                    </p>
+                    <a href="{{ route('motorcycles.show', $heroMotor) }}"
+                        class="px-6 py-3 rounded-lg bg-teal-700 font-semibold hover:bg-teal-800">
+                        Lihat motor
+                    </a>
+                </div>
+            </div>
+        @endforeach
+
+        {{-- Tombol kiri dan kanan --}}
+        <button type="button" id="hero-prev" aria-label="Slide sebelumnya"
+            class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/70 text-2xl leading-none">&lsaquo;</button>
+        <button type="button" id="hero-next" aria-label="Slide berikutnya"
+            class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/70 text-2xl leading-none">&rsaquo;</button>
+
+        {{-- Titik penanda slide --}}
+        <div id="hero-dots" class="absolute bottom-24 left-0 right-0 z-20 flex justify-center gap-2"></div>
+
         {{-- Ketentuan --}}
-        <div class="absolute bottom-0 left-0 right-0 bg-black/60 py-4 text-center">
-            <a href="{{ route('terms.index') }}"
-                class="bg-teal-800 p-2 rounded-lg"
-            >
+        <div class="absolute bottom-0 left-0 right-0 z-20 bg-black/60 py-4 text-center">
+            <a href="{{ route('terms.index') }}" class="bg-teal-800 p-2 rounded-lg">
                 Syarat dan Ketentuan
             </a>
             <p class="text-sm text-gray-200 max-w-3xl mx-auto mt-2">
                 *Syarat dan ketentuan berlaku. Pastikan untuk membaca dan memahami
                 ketentuan sebelum melakukan penyewaan motor.
             </p>
-
         </div>
     </div>
+
+    <script>
+        (function () {
+            var slides = document.querySelectorAll('#hero-carousel .hero-slide');
+            var dotsBox = document.getElementById('hero-dots');
+            var sekarang = 0;
+            var timer = null;
+
+            // Kalau cuma ada 1 slide, tombol dan titik tidak perlu
+            if (slides.length < 2) {
+                document.getElementById('hero-prev').classList.add('hidden');
+                document.getElementById('hero-next').classList.add('hidden');
+                return;
+            }
+
+            slides.forEach(function (slide, nomor) {
+                var dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', 'Slide ' + (nomor + 1));
+                dot.className = 'w-3 h-3 rounded-full bg-white/40';
+                dot.addEventListener('click', function () { tampilkan(nomor); mulai(); });
+                dotsBox.appendChild(dot);
+            });
+
+            function tampilkan(nomor) {
+                sekarang = (nomor + slides.length) % slides.length;
+                slides.forEach(function (slide, i) {
+                    var aktif = i === sekarang;
+                    slide.classList.toggle('opacity-100', aktif);
+                    slide.classList.toggle('opacity-0', !aktif);
+                    slide.classList.toggle('pointer-events-none', !aktif);
+                });
+                dotsBox.querySelectorAll('button').forEach(function (dot, i) {
+                    dot.classList.toggle('bg-white', i === sekarang);
+                    dot.classList.toggle('bg-white/40', i !== sekarang);
+                });
+            }
+
+            function mulai() {
+                clearInterval(timer);
+                timer = setInterval(function () { tampilkan(sekarang + 1); }, 5000);
+            }
+
+            document.getElementById('hero-prev').addEventListener('click', function () { tampilkan(sekarang - 1); mulai(); });
+            document.getElementById('hero-next').addEventListener('click', function () { tampilkan(sekarang + 1); mulai(); });
+
+            tampilkan(0);
+            mulai();
+        })();
+    </script>
 
     {{-- Isi halaman: filter di kiri, daftar motor di kanan --}}
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">

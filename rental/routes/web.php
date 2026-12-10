@@ -3,7 +3,10 @@
 
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\BankAccountController;
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\TermsController as AdminTermsController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\MotorcycleController;
 use App\Http\Controllers\Admin\MotorcycleUnitController;
 use App\Http\Controllers\ProfileController;
@@ -61,6 +64,20 @@ Route::middleware(['auth', 'admin'])
         Route::resource('motorcycle-units', MotorcycleUnitController::class)
             ->except('show');
 
+        // Pengaturan: persen DP, denda telat, syarat ketentuan
+        Route::get('/settings', [SettingController::class, 'edit'])
+            ->name('settings.edit');
+        Route::put('/settings', [SettingController::class, 'update'])
+            ->name('settings.update');
+
+        // Edit isi halaman Syarat dan Ketentuan
+        Route::get('/terms', [AdminTermsController::class, 'edit'])
+            ->name('terms.edit');
+        Route::put('/terms', [AdminTermsController::class, 'update'])
+            ->name('terms.update');
+        Route::delete('/terms', [AdminTermsController::class, 'reset'])
+            ->name('terms.reset');
+
         // Rekening tujuan transfer
         Route::resource('bank-accounts', BankAccountController::class)
             ->except('show');
@@ -74,6 +91,14 @@ Route::middleware(['auth', 'admin'])
             ->name('bookings.approve');
         Route::patch('/bookings/{booking}/reject', [AdminBookingController::class, 'reject'])
             ->name('bookings.reject');
+        Route::patch('/bookings/{booking}/pickup', [AdminBookingController::class, 'pickup'])
+            ->name('bookings.pickup');
+        Route::patch('/bookings/{booking}/return', [AdminBookingController::class, 'returnUnit'])
+            ->name('bookings.return');
+
+        // Riwayat aktivitas admin: hanya bisa dilihat, tidak ada route untuk mengubah atau menghapus
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
     });
 
 // Catalog

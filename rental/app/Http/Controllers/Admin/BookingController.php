@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -58,6 +60,8 @@ class BookingController extends Controller
             $booking->update(['status' => 'approved']);
         });
 
+        ActivityLog::record('pembayaran.setujui', 'Menyetujui pembayaran pesanan ' . $booking->booking_code, $booking);
+
         return redirect()
             ->route('admin.bookings.show', $booking)
             ->with('success', 'Pembayaran disetujui. Pesanan sekarang berstatus Disetujui.');
@@ -104,8 +108,115 @@ class BookingController extends Controller
             ]);
         });
 
+        ActivityLog::record(
+            'pembayaran.tolak',
+            'Menolak pembayaran pesanan ' . $booking->booking_code,
+            $booking,
+            ['alasan' => $validated['rejection_reason'] ?? null]
+        );
+
         return redirect()
             ->route('admin.bookings.show', $booking)
             ->with('success', 'Pembayaran ditolak. Customer bisa mengunggah bukti baru.');
+    }
+
+    // Motor diserahkan ke customer. Sisa pembayaran dilunasi di sini, sebelum motor dibawa.
+    public function pickup(Request $request, Booking $booking)
+    {
+        if ($booking->status !== 'approved') {
+            return back()->with('error', 'Hanya pesanan berstatus Disetujui yang bisa diserahkan.');
+        }
+
+        $booking->load('payments');
+        $sisa = $booking->remainingAmount();
+
+        $request->validate(
+            ['payment_method' => [$sisa > 0 ? 'required' : 'nullable', 'in:cash,bank_transfer']],
+            [],
+            ['payment_method' => 'Cara pelunasan']
+        );
+
+        DB::transaction(function () use ($request, $booking, $sisa) {
+            if ($sisa > 0) {
+                $booking->payments()->create([
+                    'payment_type' => 'balance_payment',
+                    'amount' => $sisa,
+                    'payment_method' => $request->input('payment_method'),
+                    'status' => 'verified',
+                    'verified_by' => $request->user()->id,
+                    'paid_at' => now(),
+                    'submitted_at' => now(),
+                    'verified_at' => now(),
+                ]);
+            }
+
+            $booking->update(['status' => 'ongoing']);
+            $booking->motorcycleUnit()->update(['status' => 'rented']);
+        });
+
+        ActivityLog::record(
+            'pesanan.ambil',
+            'Menyerahkan motor untuk pesanan ' . $booking->booking_code,
+            $booking,
+            ['pelunasan' => $sisa, 'cara_bayar' => $sisa > 0 ? $request->input('payment_method') : null]
+        );
+
+        return redirect()
+            ->route('admin.bookings.show', $booking)
+            ->with('success', 'Motor sudah diserahkan. Pesanan sekarang berstatus Sedang Disewa.');
+    }
+
+    // Motor dikembalikan. Denda telat dihitung otomatis dari waktu kembali.
+    public function returnUnit(Request $request, Booking $booking)
+    {
+        if ($booking->status !== 'ongoing') {
+            return back()->with('error', 'Hanya pesanan berstatus Sedang Disewa yang bisa dikembalikan.');
+        }
+
+        // Waktu kembali diambil dari jam server saat tombol diklik, bukan diketik admin,
+        // supaya tidak bisa dimundurkan untuk menghapus denda.
+        $kembali = now();
+        $denda = $booking->calculateLateFee($kembali);
+
+        DB::transaction(function () use ($request, $booking, $kembali, $denda) {
+            if ($denda > 0) {
+                $booking->payments()->create([
+                    'payment_type' => 'late_fee',
+                    'amount' => $denda,
+                    'payment_method' => 'cash',
+                    'status' => 'verified',
+                    'verified_by' => $request->user()->id,
+                    'paid_at' => now(),
+                    'submitted_at' => now(),
+                    'verified_at' => now(),
+                ]);
+            }
+
+            $booking->update([
+                'actual_return_date' => $kembali,
+                'late_fee' => $denda,
+                'status' => 'completed',
+            ]);
+            $booking->motorcycleUnit()->update(['status' => 'available']);
+        });
+
+        ActivityLog::record(
+            'pesanan.kembali',
+            'Menerima pengembalian motor untuk pesanan ' . $booking->booking_code,
+            $booking,
+            [
+                'batas_kembali' => $booking->end_date->format('d M Y H:i'),
+                'waktu_kembali' => $kembali->format('d M Y H:i'),
+                'denda' => $denda,
+            ]
+        );
+
+        $pesan = $denda > 0
+            ? 'Motor sudah dikembalikan. Denda keterlambatan Rp ' . number_format($denda, 0, ',', '.') . '.'
+            : 'Motor sudah dikembalikan tepat waktu. Tidak ada denda.';
+
+        return redirect()
+            ->route('admin.bookings.show', $booking)
+            ->with('success', $pesan);
     }
 }

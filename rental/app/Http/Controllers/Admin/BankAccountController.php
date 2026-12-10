@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\BankAccount;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,13 @@ class BankAccountController extends Controller
 
     public function store(Request $request)
     {
-        BankAccount::create($this->validateBankAccount($request));
+        $bankAccount = BankAccount::create($this->validateBankAccount($request));
+
+        ActivityLog::record(
+            'rekening.tambah',
+            'Menambah rekening ' . $bankAccount->bank_name . ' ' . $bankAccount->account_number . ' a.n. ' . $bankAccount->account_holder,
+            $bankAccount
+        );
 
         return redirect()
             ->route('admin.bank-accounts.index')
@@ -37,7 +44,18 @@ class BankAccountController extends Controller
 
     public function update(Request $request, BankAccount $bankAccount)
     {
+        $lama = $bankAccount->only(['bank_name', 'account_number', 'account_holder', 'is_active']);
         $bankAccount->update($this->validateBankAccount($request, $bankAccount));
+
+        $perubahan = [];
+        foreach ($bankAccount->only(array_keys($lama)) as $kunci => $baru) {
+            if ((string) $lama[$kunci] !== (string) $baru) {
+                $perubahan[$kunci] = ['lama' => (string) $lama[$kunci], 'baru' => (string) $baru];
+            }
+        }
+        if ($perubahan) {
+            ActivityLog::record('rekening.ubah', 'Mengubah rekening ' . $bankAccount->bank_name . ' ' . $bankAccount->account_number, $bankAccount, $perubahan);
+        }
 
         return redirect()
             ->route('admin.bank-accounts.index')
@@ -46,6 +64,12 @@ class BankAccountController extends Controller
 
     public function destroy(BankAccount $bankAccount)
     {
+        ActivityLog::record(
+            'rekening.hapus',
+            'Menghapus rekening ' . $bankAccount->bank_name . ' ' . $bankAccount->account_number . ' a.n. ' . $bankAccount->account_holder,
+            $bankAccount
+        );
+
         $bankAccount->delete();
 
         return redirect()

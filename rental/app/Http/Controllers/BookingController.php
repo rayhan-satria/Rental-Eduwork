@@ -82,13 +82,27 @@ class BookingController extends Controller
         // 1. Validasi input
         $request->validate([
             'motorcycle_unit_id' => 'required|exists:motorcycle_units,id',
-            'start_date' => 'required|date|after:now',
-            'end_date' => 'required|date|after:start_date',
+            'start_date' => 'required|date',
+            'start_time' => 'required|date_format:H:i',
+            'end_date' => 'required|date',
+            'end_time' => 'required|date_format:H:i',
         ]);
 
+        // Gabungkan tanggal dan jam, supaya jam sewa ikut tersimpan
+        $startAt = \Illuminate\Support\Carbon::parse($request->start_date . ' ' . $request->start_time);
+        $endAt = \Illuminate\Support\Carbon::parse($request->end_date . ' ' . $request->end_time);
+
+        if ($startAt->isPast()) {
+            return back()->withInput()->withErrors(['start_date' => 'Waktu mulai harus setelah sekarang.']);
+        }
+
+        if ($endAt->lessThanOrEqualTo($startAt)) {
+            return back()->withInput()->withErrors(['end_date' => 'Waktu selesai harus setelah waktu mulai.']);
+        }
+
         // 2. Hitung durasi rental
-        $start_date = strtotime($request->start_date);
-        $end_date = strtotime($request->end_date);
+        $start_date = $startAt->getTimestamp();
+        $end_date = $endAt->getTimestamp();
 
         $diff = $end_date - $start_date;
 
@@ -104,7 +118,7 @@ class BookingController extends Controller
 
         // 3. Mulai transaksi database
         try {
-        $booking = DB::transaction(function () use ($request, $duration_days) {            
+        $booking = DB::transaction(function () use ($request, $duration_days, $startAt, $endAt) {            
         
         // 4. Cari unit motor
         $motorcycle = MotorcycleUnit::where(
@@ -132,8 +146,8 @@ class BookingController extends Controller
             'motorcycle_unit_id',
             $motorcycle->id
         )
-            ->where('start_date', '<', $request->end_date)
-            ->where('end_date', '>', $request->start_date)
+            ->where('start_date', '<', $endAt)
+            ->where('end_date', '>', $startAt)
             ->where(function ($query) {
                 $query->whereIn('status', [
                     'waiting_verification',
@@ -156,8 +170,8 @@ class BookingController extends Controller
             'booking_code' => 'BKG-' . strtoupper(Str::random(10)),
             'user_id' => $request->user()->id,
             'motorcycle_unit_id' => $motorcycle->id,
-            'start_date' => $request->start_date,
-            'end_date' => $request->end_date,
+            'start_date' => $startAt,
+            'end_date' => $endAt,
             'actual_return_date' => null,
             'hold_expires_at' => now()->addHours(2), // Hold expires in 2 hours
             'duration_days' => $duration_days,
