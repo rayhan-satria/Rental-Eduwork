@@ -5,12 +5,13 @@
 @section('content')
 
 @php
-    $dpAmount = ceil($booking->total_price * 0.3);
+    $dpPercent = \App\Models\Setting::dpPercent();
+    $dpAmount = ceil($booking->total_price * $dpPercent / 100);
     $bisaBayar = $booking->status === 'pending_payment'
         && $booking->hold_expires_at
         && $booking->hold_expires_at->isFuture();
 
-    $labelJenisBayar = ['dp' => 'DP 30%', 'full_payment' => 'Lunas', 'balance_payment' => 'Pelunasan', 'late_fee' => 'Denda telat', 'damage_fee' => 'Biaya kerusakan'];
+    $labelJenisBayar = ['dp' => 'DP', 'full_payment' => 'Lunas', 'balance_payment' => 'Pelunasan', 'late_fee' => 'Denda telat', 'damage_fee' => 'Biaya kerusakan'];
     $labelStatusBayar = ['pending' => 'Menunggu diperiksa', 'verified' => 'Diterima', 'rejected' => 'Ditolak'];
 @endphp
 
@@ -92,11 +93,11 @@
         <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <dt class="text-sm text-gray-600">Mulai</dt>
-                <dd class="font-semibold">{{ $booking->start_date->translatedFormat('d F Y') }}</dd>
+                <dd class="font-semibold">{{ $booking->start_date->translatedFormat('d F Y, H:i') }}</dd>
             </div>
             <div>
                 <dt class="text-sm text-gray-600">Selesai</dt>
-                <dd class="font-semibold">{{ $booking->end_date->translatedFormat('d F Y') }}</dd>
+                <dd class="font-semibold">{{ $booking->end_date->translatedFormat('d F Y, H:i') }}</dd>
             </div>
             <div>
                 <dt class="text-sm text-gray-600">Durasi</dt>
@@ -120,6 +121,26 @@
             <span>Total</span>
             <span>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</span>
         </div>
+
+        {{-- Sisa pembayaran dilunasi saat mengambil motor --}}
+        @if ($booking->status === 'approved' && $booking->remainingAmount() > 0)
+            <div class="mt-3 p-3 rounded-lg bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
+                Sisa pembayaran <span class="font-semibold">Rp {{ number_format($booking->remainingAmount(), 0, ',', '.') }}</span>
+                dilunasi saat kamu mengambil motor.
+            </div>
+        @endif
+
+        {{-- Denda keterlambatan, kalau ada --}}
+        @if ($booking->late_fee > 0)
+            <div class="flex justify-between py-2 mt-2 text-red-700 font-semibold">
+                <span>Denda keterlambatan</span>
+                <span>Rp {{ number_format($booking->late_fee, 0, ',', '.') }}</span>
+            </div>
+            <p class="text-sm text-gray-600">
+                Batas kembali {{ $booking->end_date->translatedFormat('d M Y, H:i') }},
+                dikembalikan {{ $booking->actual_return_date?->translatedFormat('d M Y, H:i') }}.
+            </p>
+        @endif
     </div>
 
     {{-- Pemberitahuan kalau bukti transfer terakhir ditolak admin --}}
@@ -213,7 +234,7 @@
                         <input type="radio" name="payment_type" value="dp" class="text-teal-700 focus:ring-teal-600"
                             {{ old('payment_type', 'dp') === 'dp' ? 'checked' : '' }}>
                         <span>
-                            <span class="font-semibold">DP 30%</span>
+                            <span class="font-semibold">DP {{ $dpPercent }}%</span>
                             <span class="block text-sm text-gray-600">Sisanya dilunasi saat mengambil motor.</span>
                         </span>
                     </span>

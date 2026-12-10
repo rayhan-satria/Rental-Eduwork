@@ -28,7 +28,13 @@
                         <x-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
                             Pesanan Masuk
                         </x-nav-link>
-                                                <x-nav-link :href="route('catalog.index')">
+                                                <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
+                            Pengaturan
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
+                            Riwayat Aktivitas
+                        </x-nav-link>
+                        <x-nav-link :href="route('catalog.index')">
                             Lihat Katalog
                         </x-nav-link>
                     @endif
@@ -100,7 +106,13 @@
                 <x-responsive-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
                     Pesanan Masuk
                 </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('catalog.index')">
+                                <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
+                    Pengaturan
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
+                    Riwayat Aktivitas
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('catalog.index')">
                     Lihat Katalog
                 </x-responsive-nav-link>
             @endif

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -38,9 +39,9 @@ class PaymentController extends Controller
             ]
         );
 
-        // DP = 30% dari total, dibulatkan ke atas. Lunas = total.
+        // DP = persen dari menu Pengaturan admin, dibulatkan ke atas. Lunas = total.
         $amount = $validated['payment_type'] === 'dp'
-            ? ceil($booking->total_price * 0.3)
+            ? ceil($booking->total_price * Setting::dpPercent() / 100)
             : $booking->total_price;
 
         $path = $request->file('payment_proof')->store('payments', 'public');
