@@ -1,12 +1,15 @@
 
 <?php
 
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\BankAccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MotorcycleController;
 use App\Http\Controllers\Admin\MotorcycleUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TermsController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +40,10 @@ Route::middleware('auth')->group(function () {
         ->name('bookings.store');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])
         ->name('bookings.show');
+    Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+        ->name('bookings.cancel');
+    Route::post('/bookings/{booking}/payments', [PaymentController::class, 'store'])
+        ->name('bookings.payments.store');
 
 });
 
@@ -53,6 +60,20 @@ Route::middleware(['auth', 'admin'])
 
         Route::resource('motorcycle-units', MotorcycleUnitController::class)
             ->except('show');
+
+        // Rekening tujuan transfer
+        Route::resource('bank-accounts', BankAccountController::class)
+            ->except('show');
+
+        // Pesanan masuk
+        Route::get('/bookings', [AdminBookingController::class, 'index'])
+            ->name('bookings.index');
+        Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])
+            ->name('bookings.show');
+        Route::patch('/bookings/{booking}/approve', [AdminBookingController::class, 'approve'])
+            ->name('bookings.approve');
+        Route::patch('/bookings/{booking}/reject', [AdminBookingController::class, 'reject'])
+            ->name('bookings.reject');
     });
 
 // Catalog

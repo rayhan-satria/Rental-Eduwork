@@ -22,6 +22,12 @@
                         <x-nav-link :href="route('admin.motorcycle-units.index')" :active="request()->routeIs('admin.motorcycle-units.*')">
                             Unit Motor
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.bank-accounts.index')" :active="request()->routeIs('admin.bank-accounts.*')">
+                            Rekening
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
+                            Pesanan Masuk
+                        </x-nav-link>
                                                 <x-nav-link :href="route('catalog.index')">
                             Lihat Katalog
                         </x-nav-link>
@@ -87,6 +93,12 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.motorcycle-units.index')" :active="request()->routeIs('admin.motorcycle-units.*')">
                     Unit Motor
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.bank-accounts.index')" :active="request()->routeIs('admin.bank-accounts.*')">
+                    Rekening
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
+                    Pesanan Masuk
                 </x-responsive-nav-link>
                                 <x-responsive-nav-link :href="route('catalog.index')">
                     Lihat Katalog
