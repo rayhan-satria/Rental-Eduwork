@@ -22,6 +22,32 @@ class BookingController extends Controller
         return view('bookings.index', compact('bookings'));
     }
 
+    // Detail satu pesanan. Hanya pemilik pesanan yang boleh melihat.
+    public function show(Booking $booking)
+    {
+        abort_unless($booking->user_id === auth()->id(), 403);
+
+        $booking->load('motorcycleUnit.motorcycle');
+
+        return view('bookings.show', compact('booking'));
+    }
+
+    // Customer membatalkan pesanannya sendiri, hanya selama belum dibayar
+    public function cancel(Booking $booking)
+    {
+        abort_unless($booking->user_id === auth()->id(), 403);
+
+        if ($booking->status !== 'pending_payment') {
+            return back()->with('error', 'Pesanan ini sudah diproses, jadi tidak bisa dibatalkan dari sini. Hubungi admin.');
+        }
+
+        $booking->update(['status' => 'cancelled']);
+
+        return redirect()
+            ->route('bookings.show', $booking)
+            ->with('success', 'Pesanan berhasil dibatalkan.');
+    }
+
     public function create(MotorcycleUnit $motorcycleUnit)
     {
         $motorcycleUnit->load('motorcycle');
@@ -32,10 +58,23 @@ class BookingController extends Controller
         ) {
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Motorcycle unit is not available.');
+                ->with('error', 'Unit motor ini sedang tidak tersedia.');
         }
 
-        return view('bookings.create', compact('motorcycleUnit'));
+        // Jadwal unit ini yang sudah dipesan orang, supaya customer tahu sebelum memilih tanggal
+        $bookedRanges = Booking::where('motorcycle_unit_id', $motorcycleUnit->id)
+            ->where('end_date', '>=', now())
+            ->where(function ($query) {
+                $query->whereIn('status', ['waiting_verification', 'approved', 'ongoing'])
+                    ->orWhere(function ($query) {
+                        $query->where('status', 'pending_payment')
+                            ->where('hold_expires_at', '>', now());
+                    });
+            })
+            ->orderBy('start_date')
+            ->get(['start_date', 'end_date']);
+
+        return view('bookings.create', compact('motorcycleUnit', 'bookedRanges'));
     }
 
     public function store(Request $request)
@@ -43,13 +82,27 @@ class BookingController extends Controller
         // 1. Validasi input
         $request->validate([
             'motorcycle_unit_id' => 'required|exists:motorcycle_units,id',
-            'start_date' => 'required|date|after:now',
-            'end_date' => 'required|date|after:start_date',
+            'start_date' => 'required|date',
+            'start_time' => 'required|date_format:H:i',
+            'end_date' => 'required|date',
+            'end_time' => 'required|date_format:H:i',
         ]);
 
+        // Gabungkan tanggal dan jam, supaya jam sewa ikut tersimpan
+        $startAt = \Illuminate\Support\Carbon::parse($request->start_date . ' ' . $request->start_time);
+        $endAt = \Illuminate\Support\Carbon::parse($request->end_date . ' ' . $request->end_time);
+
+        if ($startAt->isPast()) {
+            return back()->withInput()->withErrors(['start_date' => 'Waktu mulai harus setelah sekarang.']);
+        }
+
+        if ($endAt->lessThanOrEqualTo($startAt)) {
+            return back()->withInput()->withErrors(['end_date' => 'Waktu selesai harus setelah waktu mulai.']);
+        }
+
         // 2. Hitung durasi rental
-        $start_date = strtotime($request->start_date);
-        $end_date = strtotime($request->end_date);
+        $start_date = $startAt->getTimestamp();
+        $end_date = $endAt->getTimestamp();
 
         $diff = $end_date - $start_date;
 
@@ -57,7 +110,7 @@ class BookingController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'end_date' => 'Rental duration must be at least 24 hours.'
+                    'end_date' => 'Durasi sewa minimal 24 jam.'
                 ]);
         }
 
@@ -65,7 +118,7 @@ class BookingController extends Controller
 
         // 3. Mulai transaksi database
         try {
-        $booking = DB::transaction(function () use ($request, $duration_days) {            
+        $booking = DB::transaction(function () use ($request, $duration_days, $startAt, $endAt) {            
         
         // 4. Cari unit motor
         $motorcycle = MotorcycleUnit::where(
@@ -80,7 +133,7 @@ class BookingController extends Controller
             $motorcycle->status !== 'available' ||
             $motorcycle->unit_condition !== 'good'
         ) {
-            throw new \Exception('Motorcycle unit is not available.');
+            throw new \Exception('Unit motor ini sedang tidak tersedia.');
         }
 
         // 5. Hitung total harga
@@ -93,8 +146,8 @@ class BookingController extends Controller
             'motorcycle_unit_id',
             $motorcycle->id
         )
-            ->where('start_date', '<', $request->end_date)
-            ->where('end_date', '>', $request->start_date)
+            ->where('start_date', '<', $endAt)
+            ->where('end_date', '>', $startAt)
             ->where(function ($query) {
                 $query->whereIn('status', [
                     'waiting_verification',
@@ -109,7 +162,7 @@ class BookingController extends Controller
             ->exists();
 
         if ($existingBookings) {
-            throw new \Exception('Motorcycle unit is not available.');
+            throw new \Exception('Unit ini sudah dipesan untuk tanggal tersebut. Pilih tanggal lain atau unit lain.');
         }
 
         // 7. Menyimpan booking ke database
@@ -117,8 +170,8 @@ class BookingController extends Controller
             'booking_code' => 'BKG-' . strtoupper(Str::random(10)),
             'user_id' => $request->user()->id,
             'motorcycle_unit_id' => $motorcycle->id,
-            'start_date' => $request->start_date,
-            'end_date' => $request->end_date,
+            'start_date' => $startAt,
+            'end_date' => $endAt,
             'actual_return_date' => null,
             'hold_expires_at' => now()->addHours(2), // Hold expires in 2 hours
             'duration_days' => $duration_days,
@@ -141,7 +194,7 @@ class BookingController extends Controller
 
         }
         return redirect()
-            ->route('dashboard')
-            ->with('success', 'Booking created successfully. Please complete the payment within 2 hours.');
+            ->route('bookings.show', $booking)
+            ->with('success', 'Pesanan berhasil dibuat. Selesaikan pembayaran dalam 2 jam supaya pesanan tidak dibatalkan.');
     }
 }

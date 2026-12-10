@@ -25,5 +25,24 @@
     "Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.": "Kalau akun dihapus, semua data di dalamnya ikut terhapus permanen. Sebelum menghapus, simpan dulu data yang masih kamu perlukan.",
     "Are you sure you want to delete your account?": "Yakin mau menghapus akun kamu?",
     "Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.": "Kalau akun dihapus, semua data di dalamnya ikut terhapus permanen. Masukkan password kamu untuk memastikan kamu benar-benar mau menghapus akun.",
-    "Cancel": "Batal"
+    "Cancel": "Batal",
+
+    "Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.": "Lupa password? Tenang. Masukkan alamat email kamu, nanti kami kirim link untuk membuat password baru.",
+    "Email Password Reset Link": "Kirim Link Reset Password",
+
+    "Reset Password": "Simpan Password Baru",
+
+    "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "Terima kasih sudah mendaftar! Sebelum mulai, verifikasi dulu alamat email kamu lewat link yang baru kami kirim. Kalau emailnya belum masuk, kami bisa kirim ulang.",
+    "A new verification link has been sent to the email address you provided during registration.": "Link verifikasi baru sudah dikirim ke alamat email yang kamu pakai saat mendaftar.",
+    "Resend Verification Email": "Kirim Ulang Email Verifikasi",
+        "This is a secure area of the application. Please confirm your password before continuing.": "Ini bagian yang dilindungi. Masukkan password kamu dulu sebelum lanjut.",
+    "Confirm": "Konfirmasi",
+
+    "Phone": "No. HP",
+    "Address": "Alamat",
+    "KTP Image": "Foto KTP",
+    "SIM Image": "Foto SIM",
+    "Your phone number is unverified.": "Nomor HP kamu belum diverifikasi.",
+    "Click here to re-send the verification phone number.": "Klik di sini untuk mengirim ulang verifikasi nomor HP.",
+    "A new verification link has been sent to your phone number.": "Link verifikasi baru sudah dikirim ke nomor HP kamu."
 }
