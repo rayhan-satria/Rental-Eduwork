@@ -3,14 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Motorcycle;
 use App\Models\MotorcycleUnit;
+use App\Models\Payment;
 
 class DashboardController extends Controller
 {
-    // Halaman ringkasan armada untuk admin
+    // Status pesanan yang dihitung sebagai "berhasil disewa"
+    private const STATUS_TERSEWA = ['approved', 'ongoing', 'completed'];
+
+    // Halaman ringkasan untuk admin: armada, pesanan, pendapatan, dan grafik
     public function index()
     {
+        // --- Armada ---
         $totalMotorcycles = Motorcycle::count();
         $totalUnits = MotorcycleUnit::count();
 
@@ -19,6 +25,43 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        return view('admin.dashboard', compact('totalMotorcycles', 'totalUnits', 'unitsPerStatus'));
+        // --- Pesanan ---
+        // Jumlah pesanan per status, contoh: ['pending_payment' => 2, 'approved' => 1]
+        $bookingsPerStatus = Booking::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $totalBookings = $bookingsPerStatus->sum();
+        $totalRented = $bookingsPerStatus->only(self::STATUS_TERSEWA)->sum();
+
+        // Pendapatan = jumlah pembayaran yang sudah disetujui admin
+        $revenue = Payment::where('status', 'verified')->sum('amount');
+
+        // --- Grafik: 5 motor yang paling banyak disewa ---
+        $topMotorcycles = Booking::with('motorcycleUnit.motorcycle')
+            ->whereIn('status', self::STATUS_TERSEWA)
+            ->get()
+            ->groupBy(fn ($booking) => $booking->motorcycleUnit->motorcycle->full_name ?? 'Tidak diketahui')
+            ->map->count()
+            ->sortDesc()
+            ->take(5);
+
+        // --- 5 pesanan terbaru ---
+        $latestBookings = Booking::with(['user', 'motorcycleUnit.motorcycle'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'totalMotorcycles',
+            'totalUnits',
+            'unitsPerStatus',
+            'bookingsPerStatus',
+            'totalBookings',
+            'totalRented',
+            'revenue',
+            'topMotorcycles',
+            'latestBookings'
+        ));
     }
 }

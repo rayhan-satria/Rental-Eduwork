@@ -32,6 +32,22 @@ class BookingController extends Controller
         return view('bookings.show', compact('booking'));
     }
 
+    // Customer membatalkan pesanannya sendiri, hanya selama belum dibayar
+    public function cancel(Booking $booking)
+    {
+        abort_unless($booking->user_id === auth()->id(), 403);
+
+        if ($booking->status !== 'pending_payment') {
+            return back()->with('error', 'Pesanan ini sudah diproses, jadi tidak bisa dibatalkan dari sini. Hubungi admin.');
+        }
+
+        $booking->update(['status' => 'cancelled']);
+
+        return redirect()
+            ->route('bookings.show', $booking)
+            ->with('success', 'Pesanan berhasil dibatalkan.');
+    }
+
     public function create(MotorcycleUnit $motorcycleUnit)
     {
         $motorcycleUnit->load('motorcycle');
