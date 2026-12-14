@@ -11,17 +11,28 @@ use Illuminate\Validation\Rule;
 class MotorcycleUnitController extends Controller
 {
     // Tabel unit motor
-       public function index(Request $request)
+    public function index(Request $request)
     {
         $status = $request->query('status');
+        $motorcycleId = $request->query('motorcycle_id');
+        $q = trim((string) $request->query('q'));
 
         $units = MotorcycleUnit::with('motorcycle')
-            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when(array_key_exists($status, MotorcycleUnit::STATUSES), fn ($query) => $query->where('status', $status))
+            ->when($motorcycleId, fn ($query) => $query->where('motorcycle_id', $motorcycleId))
+            // Cari plat nomor, spasi diabaikan: "dk1234" cocok dengan "DK 1234 AB"
+            ->when($q !== '', fn ($query) => $query->whereRaw(
+                "REPLACE(LOWER(license_plate), ' ', '') LIKE ?",
+                ['%' . str_replace(' ', '', strtolower($q)) . '%']
+            ))
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.units.index', compact('units', 'status'));
+        // Pilihan untuk filter jenis motor
+        $motorcycles = Motorcycle::orderBy('brand')->orderBy('model')->get();
+
+        return view('admin.units.index', compact('units', 'status', 'motorcycleId', 'q', 'motorcycles'));
     }
 
     public function create()

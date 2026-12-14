@@ -19,6 +19,29 @@
                 <div class="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{{ session('error') }}</div>
             @endif
 
+            {{-- Cari dan filter --}}
+            <form method="GET" action="{{ route('admin.motorcycles.index') }}" class="mb-4 flex flex-wrap items-end gap-3">
+                <div>
+                    <label for="q" class="block text-xs text-gray-600 mb-1">Cari motor</label>
+                    <input type="text" id="q" name="q" value="{{ $q }}" placeholder="Merek atau model"
+                        class="rounded-md border-gray-300 text-sm w-56">
+                </div>
+                <div>
+                    <label for="category" class="block text-xs text-gray-600 mb-1">Kategori</label>
+                    <select id="category" name="category" onchange="this.form.submit()" class="rounded-md border-gray-300 text-sm">
+                        <option value="">Semua kategori</option>
+                        @foreach (['matic' => 'Matic', 'manual' => 'Manual', 'sport' => 'Sport'] as $value => $label)
+                            <option value="{{ $value }}" @selected($category === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-md bg-teal-700 text-white text-sm hover:bg-teal-800">Cari</button>
+                @if ($q !== '' || $category)
+                    <a href="{{ route('admin.motorcycles.index') }}" class="px-2 py-2 text-sm text-gray-600 hover:underline">Reset</a>
+                @endif
+                <p class="ml-auto text-sm text-gray-500">{{ $motorcycles->total() }} jenis motor</p>
+            </form>
+
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-gray-50 text-left text-gray-600 uppercase text-xs">
@@ -49,7 +72,12 @@
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     Rp {{ number_format($motorcycle->daily_price, 0, ',', '.') }}
                                 </td>
-                                <td class="px-4 py-3">{{ $motorcycle->units_count }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    {{ $motorcycle->units_count }} unit
+                                    <span class="block text-xs {{ $motorcycle->available_units_count > 0 ? 'text-green-700' : 'text-gray-400' }}">
+                                        {{ $motorcycle->available_units_count }} tersedia
+                                    </span>
+                                </td>
                                 <td class="px-4 py-3">
                                     <div class="flex gap-3">
                                         <a href="{{ route('admin.motorcycles.edit', $motorcycle) }}"
@@ -65,7 +93,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-6 text-center text-gray-500">Belum ada data motor.</td>
+                                <td colspan="7" class="px-4 py-6 text-center text-gray-500">{{ ($q !== '' || $category) ? 'Tidak ada motor yang cocok dengan pencarian.' : 'Belum ada data motor.' }}</td>
                             </tr>
                         @endforelse
                     </tbody>

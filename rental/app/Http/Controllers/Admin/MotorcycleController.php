@@ -10,10 +10,28 @@ use Illuminate\Support\Facades\Storage;
 class MotorcycleController extends Controller
 {
     // Tabel jenis motor + jumlah unit
-    public function index()
+    public function index(Request $request)
     {
-        $motorcycles = Motorcycle::withCount('units')->orderBy('brand')->orderBy('model')->paginate(10);
-        return view('admin.motorcycles.index', compact('motorcycles'));
+        $q = trim((string) $request->query('q'));
+        $category = $request->query('category');
+
+        $motorcycles = Motorcycle::query()
+            ->withCount([
+                'units',
+                'units as available_units_count' => fn ($query) => $query->where('status', 'available'),
+            ])
+            // Cari di merek atau model, contoh: "honda", "nmax"
+            ->when($q !== '', fn ($query) => $query->where(function ($query) use ($q) {
+                $query->where('brand', 'like', '%' . $q . '%')
+                    ->orWhere('model', 'like', '%' . $q . '%');
+            }))
+            ->when(in_array($category, ['matic', 'manual', 'sport'], true), fn ($query) => $query->where('category', $category))
+            ->orderBy('brand')
+            ->orderBy('model')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.motorcycles.index', compact('motorcycles', 'q', 'category'));
     }
 
     public function create()
