@@ -231,6 +231,69 @@
                 })();
             </script>
 
+            {{-- Bayar online lewat Midtrans: dikonfirmasi otomatis, tanpa menunggu admin --}}
+            @php
+                $onlineMenunggu = $booking->payments
+                    ->where('payment_method', 'midtrans')
+                    ->where('status', 'pending')
+                    ->sortByDesc('id')
+                    ->first();
+            @endphp
+            <div class="mt-6 p-5 rounded-xl border-2 border-teal-600 bg-teal-50">
+                <p class="font-semibold text-lg">Bayar online</p>
+                <p class="text-sm text-gray-700 mt-1">
+                    QRIS, transfer bank (virtual account), atau e-wallet lewat Midtrans.
+                    Pesanan dikonfirmasi otomatis setelah pembayaran berhasil.
+                </p>
+
+                @if ($onlineMenunggu)
+                    <div class="mt-4 p-3 rounded-lg bg-white border border-teal-200 text-sm">
+                        <p>
+                            Ada pembayaran online Rp {{ number_format($onlineMenunggu->amount, 0, ',', '.') }} yang belum selesai.
+                        </p>
+                        <div class="mt-3 flex flex-wrap items-center gap-3">
+                            @if ($onlineMenunggu->gateway_redirect_url)
+                                <a href="{{ $onlineMenunggu->gateway_redirect_url }}"
+                                    class="px-4 py-2 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800">
+                                    Lanjutkan pembayaran
+                                </a>
+                            @endif
+                            <form method="POST" action="{{ route('bookings.payments.check', $booking) }}">
+                                @csrf
+                                <button type="submit" class="px-4 py-2 rounded-lg border border-teal-700 text-teal-700 font-semibold hover:bg-teal-100">
+                                    Saya sudah bayar, cek status
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('bookings.payments.online', $booking) }}" class="mt-4">
+                    @csrf
+                    <label class="flex items-center justify-between gap-3 p-3 mb-2 rounded-lg bg-white border border-gray-300 cursor-pointer">
+                        <span class="flex items-center gap-3">
+                            <input type="radio" name="payment_type" value="dp" checked class="text-teal-700 focus:ring-teal-600">
+                            <span class="font-semibold">DP {{ $dpPercent }}%</span>
+                        </span>
+                        <span class="font-bold">Rp {{ number_format($dpAmount, 0, ',', '.') }}</span>
+                    </label>
+                    <label class="flex items-center justify-between gap-3 p-3 rounded-lg bg-white border border-gray-300 cursor-pointer">
+                        <span class="flex items-center gap-3">
+                            <input type="radio" name="payment_type" value="full_payment" class="text-teal-700 focus:ring-teal-600">
+                            <span class="font-semibold">Bayar lunas</span>
+                        </span>
+                        <span class="font-bold">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</span>
+                    </label>
+
+                    <button type="submit" class="mt-4 px-5 py-3 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800">
+                        Bayar sekarang
+                    </button>
+                </form>
+            </div>
+
+            <p class="mt-8 font-semibold text-lg">Atau transfer manual</p>
+            <p class="text-sm text-gray-600">Transfer ke rekening di atas lalu unggah buktinya. Pembayaran ini diperiksa admin dulu.</p>
+
             <form method="POST" action="{{ route('bookings.payments.store', $booking) }}" enctype="multipart/form-data" class="mt-5">
                 @csrf
 

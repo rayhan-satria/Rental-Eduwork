@@ -23,6 +23,8 @@ class Payment extends Model
         'amount',
         'payment_method',
         'payment_proof',
+        'gateway_order_id',
+        'gateway_redirect_url',
         'status',
         'rejection_reason',
         'verified_by',

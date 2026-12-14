@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Payment gateway. Kuncinya diisi di file .env, jangan ditulis di sini.
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
 ];
