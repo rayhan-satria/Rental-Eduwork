@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Booking ' . $motorcycleUnit->motorcycle->brand . ' ' . $motorcycleUnit->motorcycle->model)
+@section('title', 'Pesan ' . $motorcycleUnit->motorcycle->brand . ' ' . $motorcycleUnit->motorcycle->model)
 
 @section('content')
 
@@ -18,7 +18,7 @@
         </a>
 
         <h1 class="text-3xl font-bold mt-3">
-            Form Booking
+            Form Pemesanan
         </h1>
 
         <p class="text-gray-600 mt-1">
@@ -122,7 +122,7 @@
         </div>
     </div>
 
-    {{-- Form Booking --}}
+    {{-- Form Pemesanan --}}
     <form method="POST" action="{{ route('bookings.store') }}"
         class="bg-white border border-gray-200 rounded-xl p-6">
 
@@ -214,11 +214,11 @@
             @enderror
         </div>
 
-        {{-- Review Booking --}}
+        {{-- Ringkasan Pesanan --}}
         <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-6">
 
             <h2 class="text-lg font-semibold mb-3">
-                Review Booking
+                Ringkasan Pesanan
             </h2>
 
             <div class="space-y-2 text-sm">
@@ -346,7 +346,7 @@
         <div class="flex justify-end">
             <button type="submit"
                 class="w-full sm:w-auto py-3 px-6 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800 transition">
-                Booking Sekarang
+                Pesan Sekarang
             </button>
         </div>
 

@@ -31,7 +31,7 @@
                     <li>
                         <a href="{{ route('bookings.index') }}"
                            class="hover:text-teal-700 transition">
-                            Riwayat Booking
+                            Pesanan Saya
                         </a>
                     </li>
                     <li>
@@ -92,7 +92,7 @@
         <div class="border-t border-gray-200 mt-8 pt-5 text-center">
             <p class="text-xs text-gray-400">
                 &copy; {{ date('Y') }} Roda Dua Rental.
-                All rights reserved.
+                Hak cipta dilindungi.
             </p>
         </div>
 
