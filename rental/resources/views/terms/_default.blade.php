@@ -175,9 +175,9 @@
                     <strong>Ketentuan Denda Keterlambatan:</strong>
                     <ol class="list-decimal list-inside mt-2 ml-4">
                         <li>Pelanggan yang mengembalikan kendaraan melewati waktu yang telah disepakati dapat dikenakan denda keterlambatan.</li>
-                        <li>Toleransi keterlambatan diberikan selama maksimal 1 jam setelah waktu pengembalian yang ditentukan.</li>
-                        <li>Keterlambatan lebih dari 1 jam hingga maksimal 5 jam dikenakan denda sebesar 15% dari harga sewa harian untuk setiap jam keterlambatan.</li>
-                        <li>Apabila keterlambatan melebihi 5 jam, perhitungan denda menggunakan biaya perpanjangan satu hari penuh untuk periode keterlambatan tersebut, menggantikan akumulasi denda per jam.</li>
+                        <li>Toleransi keterlambatan diberikan selama maksimal 15 menit setelah waktu pengembalian yang ditentukan.</li>
+                        <li>Keterlambatan lebih dari 1 jam hingga maksimal 5 jam dikenakan denda sebesar Rp. 30.000 (Tiga Puluh Ribu Rupiah) untuk setiap jam keterlambatan.</li>
+                        <li>Apabila keterlambatan melebihi 6 jam, perhitungan denda menggunakan biaya perpanjangan satu hari penuh untuk periode keterlambatan tersebut, menggantikan akumulasi denda per jam.</li>
                         <li>Denda keterlambatan dihitung berdasarkan waktu pengembalian aktual yang tercatat.</li>
                         <li>Pelanggan wajib menyelesaikan pembayaran denda sesuai hasil perhitungan dan verifikasi admin.</li>
                         <li>Apabila pelanggan membutuhkan tambahan waktu penyewaan, pelanggan wajib mengajukan perpanjangan dan memperoleh persetujuan admin.</li>
