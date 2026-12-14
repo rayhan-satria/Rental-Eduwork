@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'Asia/Jakarta',
+    // Rental ada di Bali, jadi default WITA. Bisa diganti lewat APP_TIMEZONE di .env
+    'timezone' => env('APP_TIMEZONE', 'Asia/Makassar'),
 
     /*
     |--------------------------------------------------------------------------
