@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\MotorcycleUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TermsController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,14 @@ Route::middleware('auth')->group(function () {
         ->name('bookings.cancel');
     Route::post('/bookings/{booking}/payments', [PaymentController::class, 'store'])
         ->name('bookings.payments.store');
+
+    // Pembayaran online lewat Midtrans
+    Route::post('/bookings/{booking}/payments/online', [MidtransController::class, 'pay'])
+        ->name('bookings.payments.online');
+    Route::post('/bookings/{booking}/payments/check', [MidtransController::class, 'check'])
+        ->name('bookings.payments.check');
+    Route::get('/payments/midtrans/finish', [MidtransController::class, 'finish'])
+        ->name('payments.midtrans.finish');
 
 });
 
