@@ -16,6 +16,8 @@ class BookingController extends Controller
     // Daftar semua pesanan, bisa disaring per status
     public function index(Request $request)
     {
+        Booking::cancelExpired();
+
         $status = $request->query('status');
 
         $bookings = Booking::with(['user', 'motorcycleUnit.motorcycle'])
@@ -36,6 +38,7 @@ class BookingController extends Controller
     // Detail satu pesanan beserta bukti transfernya
     public function show(Booking $booking)
     {
+        $booking->cancelIfExpired();
         $booking->load(['user', 'motorcycleUnit.motorcycle', 'payments']);
 
         return view('admin.bookings.show', compact('booking'));

@@ -62,6 +62,11 @@
             <p class="mt-1 text-gray-700">Motor sedang kamu sewa. Kembalikan paling lambat di tanggal selesai.</p>
         @elseif ($booking->status === 'completed')
             <p class="mt-1 text-gray-700">Sewa sudah selesai. Terima kasih sudah memakai Roda Dua Rental.</p>
+        @elseif ($booking->notes === \App\Models\Booking::CATATAN_KEDALUWARSA)
+            <p class="mt-1 text-gray-700">
+                Pesanan ini dibatalkan otomatis karena batas waktu pembayaran sudah lewat.
+                Kamu bisa membuat pesanan baru dari katalog.
+            </p>
         @else
             <p class="mt-1 text-gray-700">Pesanan ini dibatalkan. Kamu bisa membuat pesanan baru dari katalog.</p>
         @endif

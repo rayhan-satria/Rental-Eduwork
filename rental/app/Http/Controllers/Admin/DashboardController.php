@@ -16,6 +16,9 @@ class DashboardController extends Controller
     // Halaman ringkasan untuk admin: armada, pesanan, pendapatan, dan grafik
     public function index()
     {
+        // Supaya angka di dashboard tidak menghitung pesanan yang sudah kedaluwarsa
+        Booking::cancelExpired();
+
         // --- Armada ---
         $totalMotorcycles = Motorcycle::count();
         $totalUnits = MotorcycleUnit::count();
