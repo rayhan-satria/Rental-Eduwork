@@ -167,6 +167,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input type="date" id="start_date" name="start_date"
                     value="{{ old('start_date') }}"
+                    min="{{ now()->format('Y-m-d') }}"
                     required
                     class="w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500">
 
@@ -194,6 +195,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input type="date" id="end_date" name="end_date"
                     value="{{ old('end_date') }}"
+                    min="{{ now()->format('Y-m-d') }}"
                     required
                     class="w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500">
 
@@ -237,9 +239,15 @@
                     Rp {{ number_format($motorcycleUnit->motorcycle->daily_price, 0, ',', '.') }}
                 </p>
 
-                <p class="text-gray-500">
-                    Durasi dan total harga akan dihitung setelah jadwal divalidasi.
-                </p>
+                {{-- Diisi otomatis oleh script di bawah saat jadwal dipilih --}}
+                <div id="rincian-jadwal" class="text-gray-500"
+                    data-harga="{{ (int) $motorcycleUnit->motorcycle->daily_price }}"
+                    data-toleransi="{{ \App\Models\Setting::lateGraceMinutes() }}"
+                    data-per-jam="{{ \App\Models\Setting::lateFeePerHour() }}"
+                    data-batas-jam="{{ \App\Models\Setting::lateDailyAfterHours() }}"
+                    data-sekarang="{{ now()->format('Y-m-d\TH:i') }}">
+                    Pilih tanggal dan jam untuk melihat durasi dan total harga.
+                </div>
 
             </div>
         </div>
@@ -345,5 +353,106 @@
     </form>
 
 </div>
+
+<script>
+    (function () {
+        var mulaiTgl = document.getElementById('start_date');
+        var mulaiJam = document.getElementById('start_time');
+        var selesaiTgl = document.getElementById('end_date');
+        var selesaiJam = document.getElementById('end_time');
+        var kotak = document.getElementById('rincian-jadwal');
+        if (!mulaiTgl || !kotak) return;
+
+        var harga = parseInt(kotak.dataset.harga, 10) || 0;
+        var sekarang = kotak.dataset.sekarang; // waktu server, contoh 2026-12-14T10:54
+        var hariIni = sekarang.slice(0, 10);
+        var jamSekarang = sekarang.slice(11, 16);
+
+        function rupiah(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+
+        function aturBatas() {
+            // Jam mulai hari ini tidak boleh sebelum jam sekarang
+            mulaiJam.min = mulaiTgl.value === hariIni ? jamSekarang : '';
+            // Tanggal selesai tidak boleh sebelum tanggal mulai
+            selesaiTgl.min = mulaiTgl.value || hariIni;
+            if (selesaiTgl.value && selesaiTgl.value < selesaiTgl.min) selesaiTgl.value = '';
+        }
+
+        function tulis(html, warna) {
+            kotak.className = warna;
+            kotak.innerHTML = html;
+        }
+
+        function hitung() {
+            aturBatas();
+
+            if (!mulaiTgl.value || !mulaiJam.value || !selesaiTgl.value || !selesaiJam.value) {
+                tulis('Pilih tanggal dan jam untuk melihat durasi dan total harga.', 'text-gray-500');
+                return;
+            }
+
+            var mulai = new Date(mulaiTgl.value + 'T' + mulaiJam.value);
+            var selesai = new Date(selesaiTgl.value + 'T' + selesaiJam.value);
+
+            if (mulaiTgl.value + 'T' + mulaiJam.value < sekarang) {
+                tulis('Waktu mulai sudah lewat. Pilih jam setelah ' + jamSekarang + '.', 'text-red-600 font-semibold');
+                return;
+            }
+            if (selesai <= mulai) {
+                tulis('Waktu selesai harus setelah waktu mulai.', 'text-red-600 font-semibold');
+                return;
+            }
+
+            var toleransi = parseInt(kotak.dataset.toleransi, 10) || 0;
+            var perJam = parseInt(kotak.dataset.perJam, 10) || 0;
+            var batasJam = parseInt(kotak.dataset.batasJam, 10) || 6;
+
+            var totalMenit = Math.ceil((selesai - mulai) / 60000);
+            if (totalMenit < 1440) {
+                tulis('Durasi sewa minimal 24 jam. Pilih waktu selesai paling cepat 1 hari setelah waktu mulai.', 'text-red-600 font-semibold');
+                return;
+            }
+
+            // Rumus yang sama dengan server (Booking::priceBreakdown)
+            var hari = Math.floor(totalMenit / 1440);
+            var menitLebih = totalMenit - hari * 1440;
+            var jamLebih = 0, biayaLebih = 0;
+            if (menitLebih > toleransi) {
+                jamLebih = Math.ceil(menitLebih / 60);
+                biayaLebih = menitLebih > batasJam * 60 ? harga : Math.min(jamLebih * perJam, harga);
+            }
+            var total = hari * harga + biayaLebih;
+            var jamTampil = Math.ceil(menitLebih / 60);
+
+            var html = '<p><strong>Durasi:</strong> ' + hari + ' hari' + (jamTampil ? ' ' + jamTampil + ' jam' : '') + '</p>'
+                + '<p>' + hari + ' hari x ' + rupiah(harga) + ' = ' + rupiah(hari * harga) + '</p>';
+
+            if (biayaLebih > 0) {
+                var aturan = menitLebih > batasJam * 60
+                    ? 'lebih dari ' + batasJam + ' jam, dihitung 1 hari'
+                    : jamLebih + ' jam x ' + rupiah(perJam) + (jamLebih * perJam > harga ? ', dibatasi seharga 1 hari' : '');
+                html += '<p>Jam tambahan (' + aturan + ') = ' + rupiah(biayaLebih) + '</p>';
+            } else if (menitLebih > 0) {
+                html += '<p>Kelebihan ' + menitLebih + ' menit masih dalam toleransi, tidak dikenai biaya.</p>';
+            }
+
+            html += '<p class="pt-1 border-t border-gray-200"><strong>Total: ' + rupiah(total) + '</strong></p>';
+
+            if (biayaLebih > 0) {
+                html += '<p class="mt-2 p-2 rounded bg-yellow-50 border border-yellow-200 text-yellow-800">'
+                    + 'Lewat dari ' + hari + ' hari, setiap jam tambahan dikenai ' + rupiah(perJam)
+                    + '. Lebih dari ' + batasJam + ' jam dihitung 1 hari penuh.</p>';
+            }
+
+            tulis(html, 'text-gray-800 space-y-1');
+        }
+
+        [mulaiTgl, mulaiJam, selesaiTgl, selesaiJam].forEach(function (el) {
+            el.addEventListener('change', hitung);
+            el.addEventListener('input', hitung);
+        });
+        hitung();
+    })();
+</script>
 
 @endsection

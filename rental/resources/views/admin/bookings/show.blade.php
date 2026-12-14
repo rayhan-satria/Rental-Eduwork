@@ -48,7 +48,7 @@
                         <dt class="text-gray-500">Tanggal sewa</dt>
                         <dd class="font-medium">
                             {{ $booking->start_date->translatedFormat('d M Y, H:i') }} - {{ $booking->end_date->translatedFormat('d M Y, H:i') }}
-                            ({{ $booking->duration_days }} hari)
+                            ({{ $booking->duration_label }})
                         </dd>
                     </div>
                     <div>

@@ -101,7 +101,7 @@
             </div>
             <div>
                 <dt class="text-sm text-gray-600">Durasi</dt>
-                <dd class="font-semibold">{{ $booking->duration_days }} hari</dd>
+                <dd class="font-semibold">{{ $booking->duration_label }}</dd>
             </div>
         </dl>
     </div>
@@ -116,6 +116,13 @@
             </span>
             <span>Rp {{ number_format($booking->daily_price * $booking->duration_days, 0, ',', '.') }}</span>
         </div>
+
+        @if ($booking->extra_fee > 0)
+            <div class="flex justify-between py-2">
+                <span class="text-gray-600">Jam tambahan</span>
+                <span>Rp {{ number_format($booking->extra_fee, 0, ',', '.') }}</span>
+            </div>
+        @endif
 
         <div class="flex justify-between py-3 mt-2 border-t border-gray-200 text-lg font-bold">
             <span>Total</span>
@@ -316,12 +323,6 @@
             Kembali ke katalog
         </a>
 
-        {{-- Tanya admin lewat WhatsApp, pesan sudah terisi kode pesanan --}}
-        <a href="https://wa.me/821068185211?text={{ urlencode('Halo admin Roda Dua Rental, saya mau tanya soal pesanan ' . $booking->booking_code) }}"
-            target="_blank" rel="noopener"
-            class="px-5 py-3 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700">
-            Tanya via WhatsApp
-        </a>
 
         {{-- Batalkan pesanan: hanya selama belum dibayar --}}
         @if ($booking->status === 'pending_payment')
