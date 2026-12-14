@@ -50,7 +50,7 @@
         @if ($booking->status === 'pending_payment' && $bisaBayar)
             <p class="mt-1 text-gray-700">
                 Transfer lalu unggah bukti pembayaran di bagian <span class="font-semibold">Pembayaran</span> di bawah, sebelum
-                <span class="font-semibold">{{ $booking->hold_expires_at->translatedFormat('d M Y, H:i') }} WIB</span>.
+                <span class="font-semibold">{{ $booking->hold_expires_at->translatedFormat('d M Y, H:i T') }}</span>.
             </p>
         @elseif ($booking->status === 'pending_payment')
             <p class="mt-1 text-gray-700">Batas waktu pembayaran sudah lewat. Silakan buat pesanan baru dari katalog.</p>
@@ -362,7 +362,7 @@
                             · Rp {{ number_format($payment->amount, 0, ',', '.') }}
                         </p>
                         <p class="text-sm text-gray-600">
-                            Dikirim {{ $payment->submitted_at->translatedFormat('d M Y, H:i') }} WIB
+                            Dikirim {{ $payment->submitted_at->translatedFormat('d M Y, H:i T') }}
                             @if ($payment->payment_proof)
                                 · <a href="{{ asset('storage/' . $payment->payment_proof) }}" target="_blank" class="text-teal-700 hover:underline">Lihat bukti</a>
                             @endif
