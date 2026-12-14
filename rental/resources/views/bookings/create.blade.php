@@ -112,6 +112,17 @@
                     <span class="inline-flex px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
                         Akun Terverifikasi
                     </span>
+
+                @elseif ($user->verification_note)
+                    <span class="inline-flex px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm font-semibold">
+                        Verifikasi Ditolak. Silahkan perbaiki di halaman profil
+                    </span>
+
+                @elseif (!$user->ktp_image || !$user->sim_image)
+                    <span class="inline-flex px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
+                        Dokumen Belum Lengkap. Silahkan perbaiki di halaman profil 
+                    </span>
+
                 @else
                     <span class="inline-flex px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
                         Menunggu Verifikasi

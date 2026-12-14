@@ -72,7 +72,7 @@
                     </li>
                     <li>
                         <a
-                            href="https://wa.me/6281122334455?text={{ urlencode('Halo, saya ingin menyewa motor. Apakah ada unit tersedia?') }}"
+                            href="https://wa.me/821068185211?text={{ urlencode('Halo, saya ingin menyewa motor. Apakah ada unit tersedia?') }}"
                             class="text-sm
                                 text-gray-500
                                 leading-relaxed

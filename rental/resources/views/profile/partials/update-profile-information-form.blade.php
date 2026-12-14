@@ -9,6 +9,52 @@
         </p>
     </header>
 
+    {{-- Status Verifikasi --}}
+    <div class="mt-6 p-4 rounded-lg border
+        {{ $user->is_verified
+            ? 'bg-green-50 border-green-200'
+            : ($user->verification_note
+                ? 'bg-red-50 border-red-200'
+                : 'bg-yellow-50 border-yellow-200') }}">
+
+        @if ($user->is_verified)
+            <h3 class="font-semibold text-green-800">
+                Akun Terverifikasi
+            </h3>
+            <p class="text-sm text-green-700 mt-1">
+                Dokumen Anda sudah diperiksa dan disetujui admin.
+            </p>
+
+        @elseif ($user->verification_note)
+            <h3 class="font-semibold text-red-800">
+                Verifikasi Ditolak
+            </h3>
+            <p class="text-sm text-red-700 mt-1">
+                Catatan: {{ $user->verification_note }}
+            </p>
+            <p class="text-sm text-red-700 mt-2">
+                Silakan perbaiki dokumen sesuai catatan admin, lalu unggah kembali.
+            </p>
+
+        @else
+            @if (!$user->ktp_image || !$user->sim_image)
+                <h3 class="font-semibold text-yellow-800">
+                    Dokumen Belum Lengkap
+                </h3>
+                <p class="text-sm text-yellow-700 mt-1">
+                    Silakan unggah foto KTP dan SIM untuk melanjutkan proses verifikasi.
+                </p>
+            @else
+                <h3 class="font-semibold text-yellow-800">
+                    Menunggu Verifikasi
+                </h3>
+                <p class="text-sm text-yellow-700 mt-1">
+                    Dokumen Anda sedang menunggu pemeriksaan admin.
+                </p>
+            @endif
+        @endif
+    </div>
+
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
