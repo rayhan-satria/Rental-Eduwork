@@ -67,6 +67,12 @@ Route::middleware(['auth', 'admin'])
         Route::get('/', [DashboardController::class, 'index'])
             ->name('dashboard');
 
+        Route::patch('/customers/{user}/verify', [DashboardController::class, 'verifyCustomer'])
+            ->name('customers.verify');
+
+        Route::patch('/customers/{user}/reject', [DashboardController::class, 'rejectCustomer'])
+            ->name('customers.reject');
+
         Route::resource('motorcycles', MotorcycleController::class)
             ->except('show');
 

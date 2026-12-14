@@ -377,6 +377,6 @@
             <hr class="mt-2">
             <p class="mt-4 font-bold">Roda Dua Rental</p>
             <p class="mt-2 font-bold">Layanan Penyewaan Sepeda Motor</p>
-            <p class="mt-2"><strong>Kontak Resmi:</strong> 081122334455</p>
+            <p class="mt-2"><strong>Kontak Resmi:</strong> +82 10-6818-5211</p>
             <p><strong>Alamat <em>E-mail</em>:</strong> admin@rental.test</p>
             <p><strong>Alamat Operasional:</strong> Jl. Tukad Yeh Aya No. 45, Banjar Tegal Kuwalon, Kel. Panjer, Kec. Denpasar Selatan, Kota Denpasar, Bali 80225</p>

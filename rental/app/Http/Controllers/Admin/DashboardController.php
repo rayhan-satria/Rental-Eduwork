@@ -7,6 +7,8 @@ use App\Models\Booking;
 use App\Models\Motorcycle;
 use App\Models\MotorcycleUnit;
 use App\Models\Payment;
+use App\Models\User;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -55,6 +57,23 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // --- Verifikasi pelanggan ---
+        $pendingVerificationCount = User::where('role', 'customer')
+            ->where('is_verified', false)
+            ->count();
+
+        $pendingUsers = User::where('role', 'customer')
+            ->where('is_verified', false)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $verifiedUsers = User::where('role', 'customer')
+            ->where('is_verified', true)
+            ->latest()
+            ->take(5)
+            ->get();
+
         return view('admin.dashboard', compact(
             'totalMotorcycles',
             'totalUnits',
@@ -64,7 +83,75 @@ class DashboardController extends Controller
             'totalRented',
             'revenue',
             'topMotorcycles',
-            'latestBookings'
+            'latestBookings',
+            'pendingVerificationCount',
+            'pendingUsers',
+            'verifiedUsers'
         ));
+    }
+
+    public function verifyCustomer(User $user)
+    {
+        abort_unless($user->role === 'customer', 404);
+
+        if ($user->is_verified) {
+            return back()->with('error', 'Pelanggan sudah diverifikasi.');
+        }
+
+        if (!$user->ktp_image || !$user->sim_image) {
+            return back()->with(
+                'error',
+                'Dokumen KTP dan SIM pelanggan belum lengkap.'
+            );
+        }
+
+        $user->update([
+            'is_verified' => true,
+        ]);
+
+        return back()->with(
+            'success',
+            'Pelanggan berhasil diverifikasi.'
+        );
+    }
+
+    public function rejectCustomer(Request $request, User $user)
+    {
+        abort_unless($user->role === 'customer', 404);
+
+        if ($user->is_verified) {
+            return back()->with('error', 'Pelanggan sudah terverifikasi.');
+        }
+
+        $validated = $request->validate([
+            'verification_note' => ['required', 'string', 'min:10', 'max:1000'],
+        ]);
+
+        if (!$user->phone_number) {
+            return back()->with(
+                'error',
+                'Nomor telepon pelanggan belum tersedia.'
+            );
+        }
+
+        $user->update([
+            'verification_note' => $validated['verification_note'],
+        ]);
+
+        $phone = preg_replace('/\D/', '', $user->phone_number);
+
+        if (str_starts_with($phone, '0')) {
+            $phone = '62' . substr($phone, 1);
+        }
+
+        $message = 'Halo, ' . $user->name . ".\n\n"
+            . "Mohon maaf, verifikasi akun rental motor Anda belum dapat kami setujui.\n\n"
+            . "Alasan: " . $validated['verification_note'] . "\n\n"
+            . "Silakan periksa dan unggah ulang dokumen Anda melalui halaman profil. Terima kasih.";
+
+        $whatsappUrl = 'https://wa.me/' . $phone
+            . '?text=' . urlencode($message);
+
+        return redirect()->away($whatsappUrl);
     }
 }

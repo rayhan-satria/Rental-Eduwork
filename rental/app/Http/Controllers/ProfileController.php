@@ -31,6 +31,9 @@ class ProfileController extends Controller
 
         $validated = $request->validated();
 
+        $hasNewDocuments = $request->hasFile('ktp_image')
+            || $request->hasFile('sim_image');
+        
         $oldKtp = $user->ktp_image;
         $oldSim = $user->sim_image;
 
@@ -50,6 +53,11 @@ class ProfileController extends Controller
                 ->store('documents/sim', 'public');
         }
 
+        if ($hasNewDocuments && $user->role === 'customer') {
+            $user->is_verified = false;
+            $user->verification_note = null;
+        }
+        
         $user->save();
 
         // Hapus file lama setelah database berhasil diperbarui
