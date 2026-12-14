@@ -20,7 +20,7 @@
     <x-customer.footer />
 
     {{-- Tombol WhatsApp melayang, muncul di semua halaman customer --}}
-    <a href="https://wa.me/821068185211?text={{ urlencode('Halo admin Roda Dua Rental, saya mau tanya soal sewa motor.') }}"
+    <a href="https://wa.me/821068185211?text={{ urlencode(isset($booking) && $booking instanceof \App\Models\Booking ? 'Halo admin Roda Dua Rental, saya mau tanya soal pesanan ' . $booking->booking_code : 'Halo admin Roda Dua Rental, saya mau tanya soal sewa motor.') }}"
         target="_blank" rel="noopener"
         class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-full bg-green-600 text-white font-semibold shadow-lg hover:bg-green-700">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">

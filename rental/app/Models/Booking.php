@@ -53,6 +53,48 @@ class Booking extends Model
     // Label status dalam bahasa Indonesia, dipakai di tampilan: $booking->status_label
     // Hitung denda telat kalau motor dikembalikan pada waktu tertentu (default: sekarang).
     // Aturannya diatur admin di menu Pengaturan.
+    // Rincian harga sewa dari waktu mulai sampai waktu selesai.
+    // Hari penuh x harga harian, ditambah biaya jam tambahan dengan aturan yang sama seperti denda telat.
+    public static function priceBreakdown(int $dailyPrice, $startAt, $endAt): array
+    {
+        $totalMenit = (int) ceil(($endAt->getTimestamp() - $startAt->getTimestamp()) / 60);
+        $hari = intdiv($totalMenit, 1440);
+        $menitLebih = $totalMenit - $hari * 1440;
+
+        $jamLebih = 0;
+        $biayaLebih = 0;
+
+        if ($menitLebih > Setting::lateGraceMinutes()) {
+            $jamLebih = (int) ceil($menitLebih / 60);
+            $biayaLebih = $menitLebih > Setting::lateDailyAfterHours() * 60
+                ? $dailyPrice
+                : min($jamLebih * Setting::lateFeePerHour(), $dailyPrice);
+        }
+
+        return [
+            'days' => $hari,
+            'extra_hours' => $jamLebih,
+            'extra_fee' => $biayaLebih,
+            'total' => $hari * $dailyPrice + $biayaLebih,
+        ];
+    }
+
+    // Contoh: "1 hari 2 jam"
+    public function getDurationLabelAttribute(): string
+    {
+        $menit = (int) ceil(($this->end_date->getTimestamp() - $this->start_date->getTimestamp()) / 60);
+        $hari = intdiv($menit, 1440);
+        $jam = (int) ceil(($menit - $hari * 1440) / 60);
+
+        return trim(($hari ? $hari . ' hari ' : '') . ($jam ? $jam . ' jam' : '')) ?: '0 jam';
+    }
+
+    // Biaya jam tambahan yang sudah tersimpan di total harga
+    public function getExtraFeeAttribute(): int
+    {
+        return max(0, (int) $this->total_price - (int) $this->daily_price * (int) $this->duration_days);
+    }
+
     public function calculateLateFee($returnedAt = null): int
     {
         $returnedAt = $returnedAt ?? now();

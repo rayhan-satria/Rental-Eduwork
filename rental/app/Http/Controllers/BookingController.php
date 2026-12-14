@@ -139,7 +139,10 @@ class BookingController extends Controller
         // 5. Hitung total harga
         $daily_price = $motorcycle->motorcycle->daily_price;
 
-        $total_price = $daily_price * $duration_days;
+        // Hari penuh x harga harian + biaya jam tambahan (aturan di menu Pengaturan)
+        $rincian = Booking::priceBreakdown((int) $daily_price, $startAt, $endAt);
+        $duration_days = $rincian['days'];
+        $total_price = $rincian['total'];
 
         // 6. Periksa booking yang bertabrakan
         $existingBookings = Booking::where(

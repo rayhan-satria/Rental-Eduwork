@@ -35,7 +35,7 @@
                     {{ $booking->start_date->translatedFormat('d M Y') }}
                     sampai
                     {{ $booking->end_date->translatedFormat('d M Y') }}
-                    ({{ $booking->duration_days }} hari)
+                    ({{ $booking->duration_label }})
                 </p>
 
                 <p class="text-lg font-bold">
