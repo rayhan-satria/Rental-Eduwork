@@ -51,6 +51,7 @@ class BookingController extends Controller
         DB::transaction(function () use ($request, $booking) {
             $booking->payments()
                 ->where('status', 'pending')
+                ->whereNotNull('payment_proof') // hanya bukti transfer manual, bukan pembayaran online
                 ->update([
                     'status' => 'verified',
                     'verified_by' => $request->user()->id,
@@ -94,6 +95,7 @@ class BookingController extends Controller
         DB::transaction(function () use ($request, $booking, $validated) {
             $booking->payments()
                 ->where('status', 'pending')
+                ->whereNotNull('payment_proof') // hanya bukti transfer manual, bukan pembayaran online
                 ->update([
                     'status' => 'rejected',
                     'rejection_reason' => $validated['rejection_reason'],

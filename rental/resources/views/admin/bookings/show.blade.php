@@ -9,7 +9,7 @@
 
     @php
         $labelJenisBayar = ['dp' => 'DP', 'full_payment' => 'Lunas', 'balance_payment' => 'Pelunasan saat ambil motor', 'late_fee' => 'Denda keterlambatan', 'damage_fee' => 'Biaya kerusakan'];
-        $labelCaraBayar = ['cash' => 'Tunai', 'bank_transfer' => 'Transfer bank'];
+        $labelCaraBayar = ['cash' => 'Tunai', 'bank_transfer' => 'Transfer bank', 'midtrans' => 'Online (Midtrans)'];
         $labelStatusBayar = ['pending' => 'Menunggu verifikasi', 'verified' => 'Terverifikasi', 'rejected' => 'Ditolak'];
     @endphp
 
@@ -76,7 +76,7 @@
                                     @endif
                                     @if ($payment->verified_at)
                                         <br>{{ $payment->status === 'rejected' ? 'Ditolak' : 'Diterima' }} oleh
-                                        {{ $payment->verifier->name ?? 'admin' }}
+                                        {{ $payment->verifier->name ?? ($payment->payment_method === 'midtrans' ? 'sistem (Midtrans)' : 'admin') }}
                                         pada {{ $payment->verified_at->translatedFormat('d M Y, H:i') }}
                                     @endif
                                 </p>
