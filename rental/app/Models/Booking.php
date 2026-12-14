@@ -133,6 +133,42 @@ class Booking extends Model
         return max(0, (int) $this->total_price - $this->paidAmount());
     }
 
+    public const CATATAN_KEDALUWARSA = 'Dibatalkan otomatis karena batas waktu pembayaran sudah lewat.';
+
+    // Pesanan belum dibayar yang batas waktunya sudah lewat.
+    // Pesanan dengan pembayaran online yang masih diproses (kurang dari 1 hari) dibiarkan dulu,
+    // supaya customer yang sedang membayar di Midtrans tidak dibatalkan di tengah jalan.
+    public function scopeKedaluwarsa($query)
+    {
+        return $query
+            ->where('status', 'pending_payment')
+            ->whereNotNull('hold_expires_at')
+            ->where('hold_expires_at', '<', now())
+            ->whereDoesntHave('payments', fn ($payments) => $payments
+                ->where('status', 'pending')
+                ->where('submitted_at', '>', now()->subDay()));
+    }
+
+    // Batalkan semua pesanan yang kedaluwarsa. Mengembalikan jumlah pesanan yang dibatalkan.
+    public static function cancelExpired(): int
+    {
+        return static::kedaluwarsa()->update([
+            'status' => 'cancelled',
+            'notes' => self::CATATAN_KEDALUWARSA,
+        ]);
+    }
+
+    // Sama seperti di atas, tapi untuk satu pesanan yang sedang dibuka
+    public function cancelIfExpired(): void
+    {
+        if (static::kedaluwarsa()->whereKey($this->getKey())->exists()) {
+            $this->update([
+                'status' => 'cancelled',
+                'notes' => self::CATATAN_KEDALUWARSA,
+            ]);
+        }
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;

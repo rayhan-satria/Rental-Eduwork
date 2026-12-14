@@ -12,6 +12,9 @@ class BookingController extends Controller
 {
     public function index()
     {
+        // Pesanan yang lewat batas bayar dibatalkan dulu, supaya daftarnya selalu benar
+        Booking::cancelExpired();
+
         $bookings = auth()
             ->user()
             ->bookings()
@@ -27,6 +30,7 @@ class BookingController extends Controller
     {
         abort_unless($booking->user_id === auth()->id(), 403);
 
+        $booking->cancelIfExpired();
         $booking->load('motorcycleUnit.motorcycle');
 
         return view('bookings.show', compact('booking'));
