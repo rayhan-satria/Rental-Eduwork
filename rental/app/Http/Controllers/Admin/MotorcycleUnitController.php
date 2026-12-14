@@ -72,9 +72,17 @@ class MotorcycleUnitController extends Controller
 
     public function destroy(MotorcycleUnit $motorcycleUnit)
     {
+        // Cek apakah unit memiliki riwayat booking
+        if ($motorcycleUnit->bookings()->exists()) {
+            return redirect()
+                ->route('admin.motorcycle-units.index')
+                ->with('error', 'Unit tidak dapat dihapus karena sudah memiliki riwayat booking.');
+        }
+
         $motorcycleUnit->delete();
 
-        return redirect()->route('admin.motorcycle-units.index')
+        return redirect()
+            ->route('admin.motorcycle-units.index')
             ->with('success', 'Unit motor berhasil dihapus.');
     }
 

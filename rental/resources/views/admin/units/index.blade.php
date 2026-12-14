@@ -13,11 +13,15 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if (session('success'))
-                <div class="mb-4 p-3 bg-green-100 text-green-800 rounded-md">{{ session('success') }}</div>
+                <div class="mb-4 p-3 bg-green-100 text-green-800 rounded-md">
+                    {{ session('success') }}
+                </div>
             @endif
 
             @if (session('error'))
-                <div class="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{{ session('error') }}</div>
+                <div class="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
+                    {{ session('error') }}
+                </div>
             @endif
 
             {{-- Cari dan filter --}}
