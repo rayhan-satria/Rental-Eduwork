@@ -138,6 +138,74 @@
                     </div>
                 </fieldset>
 
+                {{-- Rentang harga --}}
+                <div class="flex flex-col gap-3">
+                    <h3 class="font-semibold">Harga per hari</h3>
+
+                    <div>
+                        <label for="min_price" class="block text-sm text-gray-600 mb-1">
+                            Harga minimum
+                        </label>
+                        <input
+                            type="number"
+                            id="min_price"
+                            name="min_price"
+                            min="0"
+                            value="{{ request('min_price') }}"
+                            placeholder="Contoh: 50000"
+                            class="w-full rounded-lg border-gray-400 focus:border-teal-500 focus:ring-teal-500"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="max_price" class="block text-sm text-gray-600 mb-1">
+                            Harga maksimum
+                        </label>
+                        <input
+                            type="number"
+                            id="max_price"
+                            name="max_price"
+                            min="0"
+                            value="{{ request('max_price') }}"
+                            placeholder="Contoh: 150000"
+                            class="w-full rounded-lg border-gray-400 focus:border-teal-500 focus:ring-teal-500"
+                        >
+                    </div>
+                </div>
+
+                {{-- Periode sewa --}}
+                <div class="flex flex-col gap-3">
+                    <h3 class="font-semibold">Periode sewa</h3>
+
+                    <div>
+                        <label for="start_date" class="block text-sm text-gray-600 mb-1">
+                            Tanggal mulai
+                        </label>
+                        <input
+                            type="date"
+                            id="start_date"
+                            name="start_date"
+                            value="{{ request('start_date') }}"
+                            min="{{ now()->toDateString() }}"
+                            class="w-full rounded-lg border-gray-400 focus:border-teal-500 focus:ring-teal-500"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="end_date" class="block text-sm text-gray-600 mb-1">
+                            Tanggal selesai
+                        </label>
+                        <input
+                            type="date"
+                            id="end_date"
+                            name="end_date"
+                            value="{{ request('end_date') }}"
+                            min="{{ request('start_date', now()->toDateString()) }}"
+                            class="w-full rounded-lg border-gray-400 focus:border-teal-500 focus:ring-teal-500"
+                        >
+                    </div>
+                </div>
+
                 {{-- Hanya yang tersedia --}}
                 <label class="flex items-center gap-3 cursor-pointer">
                     <input type="checkbox" name="available" value="1" @checked(request()->boolean('available'))
@@ -146,8 +214,15 @@
                 </label>
 
                 <button type="submit" class="py-3 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800">Tampilkan</button>
-
-                @if (request()->hasAny(['q', 'category', 'available']))
+                    @if (request()->hasAny([
+                        'q',
+                        'category',
+                        'available',
+                        'min_price',
+                        'max_price',
+                        'start_date',
+                        'end_date'
+                    ]))
                     <a href="{{ route('catalog.index') }}" class="text-center text-sm font-semibold text-teal-700 hover:underline">Hapus filter</a>
                 @endif
             </form>
