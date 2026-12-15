@@ -73,9 +73,15 @@
                                 </span>
                             @endif
                         @else
-                            <span class="shrink-0 py-2 px-4 rounded-lg bg-gray-400 text-white font-semibold text-center cursor-not-allowed">
-                                Login untuk menyewa
-                            </span>
+                            @if (auth()->check() && auth()->user()->role === 'admin')
+                                <span class="shrink-0 py-2 px-4 rounded-lg bg-gray-400 text-white font-semibold text-center cursor-not-allowed">
+                                    Hanya untuk customer
+                                </span>
+                            @else
+                                <span class="shrink-0 py-2 px-4 rounded-lg bg-gray-400 text-white font-semibold text-center cursor-not-allowed">
+                                    Login untuk menyewa
+                                </span>
+                            @endif
                         @endif
                     </div>
                 @empty
