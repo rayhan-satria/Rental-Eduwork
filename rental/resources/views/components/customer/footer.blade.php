@@ -57,7 +57,7 @@
                 <ul class="list-none">
                     <li>
                         <p class="text-sm text-gray-500 my-2">
-                            Jl. Raya Sanggingan No. 22, Ds. Kedewatan, Kec. Ubud, Kab. Gianyar, Bali, 80571
+                            Jl. Tukad Yeh Aya No. 45, Banjar Tegal Kuwalon, Kel. Panjer, Kec. Denpasar Selatan, Kota Denpasar, Bali 80225
                         </p>
                     </li>
                     <li>
