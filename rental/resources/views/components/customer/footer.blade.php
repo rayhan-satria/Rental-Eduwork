@@ -53,8 +53,27 @@
                     Butuh bantuan terkait penyewaan?
                     Hubungi tim Roda Dua Rental untuk informasi lebih lanjut.
                 </p>
-
+                
                 <ul class="list-none">
+                    <li>
+                        <p class="text-sm text-gray-500 my-2">
+                            Jl. Raya Sanggingan No. 22, Ds. Kedewatan, Kec. Ubud, Kab. Gianyar, Bali, 80571
+                        </p>
+                    </li>
+                    <li>
+                        <a
+                            href="https://wa.me/821068185211?text={{ urlencode('Halo, saya ingin menyewa motor. Apakah ada unit tersedia?') }}"
+                            class="text-sm
+                            text-gray-500
+                            leading-relaxed
+                            hover:text-teal-700
+                            transition"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >
+                            Whatsapp
+                        </a>
+                    </li>
                     <li class="my-2">    
                         <a
                             href="mailto:admin@rental.test"
@@ -68,21 +87,6 @@
                             rel="noopener noreferrer"
                             >
                             Email
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            href="https://wa.me/821068185211?text={{ urlencode('Halo, saya ingin menyewa motor. Apakah ada unit tersedia?') }}"
-                            class="text-sm
-                                text-gray-500
-                                leading-relaxed
-                                hover:text-teal-700
-                                transition
-                                mt-2"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            >
-                            Whatsapp
                         </a>
                     </li>
                 </ul>
