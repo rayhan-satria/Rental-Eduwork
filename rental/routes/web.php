@@ -110,6 +110,12 @@ Route::middleware(['auth', 'admin'])
             ->name('bookings.pickup');
         Route::patch('/bookings/{booking}/return', [AdminBookingController::class, 'returnUnit'])
             ->name('bookings.return');
+        Route::patch('/bookings/{booking}/damage-cost', [AdminBookingController::class, 'finalizeDamageCost'])
+            ->name('bookings.damage-cost');
+        Route::patch('/bookings/{booking}/damage-payment/verify', [AdminBookingController::class, 'verifyDamagePayment'])
+            ->name('bookings.damage-payment.verify');
+        Route::patch('/bookings/{booking}/damage-payment/reject', [AdminBookingController::class, 'rejectDamagePayment'])
+            ->name('bookings.damage-payment.reject');
 
         // Riwayat aktivitas admin: hanya bisa dilihat, tidak ada route untuk mengubah atau menghapus
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])

@@ -7,7 +7,6 @@ use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -39,7 +38,14 @@ class BookingController extends Controller
     public function show(Booking $booking)
     {
         $booking->cancelIfExpired();
-        $booking->load(['user', 'motorcycleUnit.motorcycle', 'payments']);
+
+        $booking->load([
+            'user',
+            'motorcycleUnit.motorcycle',
+            'payments',
+            'bookingInspections.inspector',
+            'bookingInspections.damageReports',
+        ]);
 
         return view('admin.bookings.show', compact('booking'));
     }
@@ -125,13 +131,153 @@ class BookingController extends Controller
             ->with('success', 'Pembayaran ditolak. Customer bisa mengunggah bukti baru.');
     }
 
+    // Admin memverifikasi pembayaran biaya kerusakan.
+    public function verifyDamagePayment(Request $request, Booking $booking)
+    {
+        if ($booking->status !== 'completed') {
+            return back()->with('error', 'Pembayaran kerusakan hanya bisa diverifikasi setelah pesanan selesai.');
+        }
+
+        $payment = DB::transaction(function () use ($request, $booking) {
+
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedBooking->status !== 'completed') {
+                return null;
+            }
+
+            $payment = $lockedBooking->payments()
+                ->where('payment_type', 'damage_fee')
+                ->where('status', 'pending')
+                ->whereNotNull('payment_proof')
+                ->lockForUpdate()
+                ->latest()
+                ->first();
+
+            if (!$payment) {
+                return null;
+            }
+
+            $payment->update([
+                'status' => 'verified',
+                'verified_by' => $request->user()->id,
+                'verified_at' => now(),
+            ]);
+
+            return $payment;
+        });
+
+        if (!$payment) {
+            return back()->with('error', 'Bukti pembayaran kerusakan tidak ditemukan atau sudah diproses.');
+        }
+
+        ActivityLog::record(
+            'pembayaran.kerusakan.setujui',
+            'Menyetujui pembayaran biaya kerusakan pesanan ' . $booking->booking_code,
+            $booking,
+            ['nominal' => $payment->amount]
+        );
+
+        return redirect()
+            ->route('admin.bookings.show', $booking)
+            ->with('success', 'Pembayaran biaya kerusakan berhasil diverifikasi.');
+    }
+
+    // Admin menolak pembayaran biaya kerusakan.
+    public function rejectDamagePayment(Request $request, Booking $booking)
+    {
+        if ($booking->status !== 'completed') {
+            return back()->with('error', 'Pembayaran kerusakan hanya bisa ditolak setelah pesanan selesai.');
+        }
+
+        $request->validate(
+            [
+                'reason_choice' => ['required', Rule::in(Payment::REJECTION_REASONS)],
+                'reason_other' => [
+                    'nullable',
+                    'required_if:reason_choice,Lainnya',
+                    'string',
+                    'max:255',
+                ],
+            ],
+            [
+                'reason_other.required_if' => 'Tulis alasannya kalau memilih Lainnya.',
+            ],
+            [
+                'reason_choice' => 'Alasan penolakan',
+                'reason_other' => 'Alasan lainnya',
+            ]
+        );
+
+        $reason = $request->input('reason_choice') === 'Lainnya'
+            ? $request->input('reason_other')
+            : $request->input('reason_choice');
+
+        $payment = DB::transaction(function () use ($request, $booking, $reason) {
+
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedBooking->status !== 'completed') {
+                return null;
+            }
+
+            $payment = $lockedBooking->payments()
+                ->where('payment_type', 'damage_fee')
+                ->where('status', 'pending')
+                ->whereNotNull('payment_proof')
+                ->lockForUpdate()
+                ->latest()
+                ->first();
+
+            if (!$payment) {
+                return null;
+            }
+
+            $payment->update([
+                'status' => 'rejected',
+                'rejection_reason' => $reason,
+                'verified_by' => $request->user()->id,
+                'verified_at' => now(),
+            ]);
+
+            return $payment;
+        });
+
+        if (!$payment) {
+            return back()->with('error', 'Bukti pembayaran kerusakan tidak ditemukan atau sudah diproses.');
+        }
+
+        ActivityLog::record(
+            'pembayaran.kerusakan.tolak',
+            'Menolak pembayaran biaya kerusakan pesanan ' . $booking->booking_code,
+            $booking,
+            [
+                'nominal' => $payment->amount,
+                'alasan' => $reason,
+            ]
+        );
+
+        return redirect()
+            ->route('admin.bookings.show', $booking)
+            ->with('success', 'Pembayaran biaya kerusakan ditolak. Customer bisa mengunggah bukti baru.');
+    }
+
+
     // Motor diserahkan ke customer. Sisa pembayaran dilunasi di sini, sebelum motor dibawa.
     public function pickup(Request $request, Booking $booking)
     {
         if ($booking->status !== 'approved') {
             return back()->with('error', 'Hanya pesanan berstatus Disetujui yang bisa diserahkan.');
+            }
+        
+        if ($booking->bookingInspections()->where('inspection_type', 'before')->exists()) {
+            return back()->with('error', 'Inspeksi awal untuk pesanan ini sudah tercatat.');
         }
-
+            
         $booking->load('payments');
         $sisa = $booking->remainingAmount();
 
@@ -141,7 +287,34 @@ class BookingController extends Controller
             ['payment_method' => 'Cara pelunasan']
         );
 
-        DB::transaction(function () use ($request, $booking, $sisa) {
+        $validated = $request->validate([
+            'unit_condition' => [
+                'required',
+                Rule::in(['good', 'needs_repair', 'damaged']),
+            ],
+            'condition_notes' => ['required', 'string', 'max:2000'],
+            'odometer' => ['required', 'integer', 'min:0'],
+            'fuel_level' => [
+                'required',
+                Rule::in(['low', 'medium', 'high']),
+            ],
+            'inspection_photo' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp,avif',
+                'max:2048',
+            ],
+        ]);
+
+        if ($validated['unit_condition'] !== 'good') {
+            return back()
+                ->withErrors([
+                    'unit_condition' => 'Motor tidak layak diserahkan dalam kondisi ini.',
+                ])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($request, $booking, $sisa, $validated) {
             if ($sisa > 0) {
                 $booking->payments()->create([
                     'payment_type' => 'balance_payment',
@@ -154,6 +327,20 @@ class BookingController extends Controller
                     'verified_at' => now(),
                 ]);
             }
+
+            $photoPath = $request->file('inspection_photo')
+                ->store('inspections/before', 'public');
+
+            $booking->bookingInspections()->create([
+                'inspection_type' => 'before',
+                'inspected_by' => $request->user()->id,
+                'unit_condition' => $validated['unit_condition'],
+                'condition_notes' => $validated['condition_notes'],
+                'odometer' => $validated['odometer'],
+                'fuel_level' => $validated['fuel_level'],
+                'photo_path' => $photoPath,
+                'inspection_date' => now(),
+            ]);
 
             $booking->update(['status' => 'ongoing']);
             $booking->motorcycleUnit()->update(['status' => 'rented']);
@@ -178,12 +365,64 @@ class BookingController extends Controller
             return back()->with('error', 'Hanya pesanan berstatus Sedang Disewa yang bisa dikembalikan.');
         }
 
-        // Waktu kembali diambil dari jam server saat tombol diklik, bukan diketik admin,
-        // supaya tidak bisa dimundurkan untuk menghapus denda.
+        $validated = $request->validate([
+            'unit_condition' => [
+                'required',
+                Rule::in(['good', 'needs_repair', 'damaged']),
+            ],
+            'condition_notes' => ['required', 'string', 'max:2000'],
+            'odometer' => ['required', 'integer', 'min:0'],
+            'fuel_level' => [
+                'required',
+                Rule::in(['low', 'medium', 'high']),
+            ],
+            'inspection_photo' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp,avif',
+                'max:2048',
+            ],
+            'damage_description' => [
+                'required_if:unit_condition,needs_repair,damaged',
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+            'estimated_cost' => [
+                'required_if:unit_condition,needs_repair,damaged',
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+        ]);
+
         $kembali = now();
         $denda = $booking->calculateLateFee($kembali);
 
-        DB::transaction(function () use ($request, $booking, $kembali, $denda) {
+        DB::transaction(function () use ($request, $booking, $kembali, $denda, $validated) {
+
+            $photoPath = $request->file('inspection_photo')
+                ->store('inspections/after', 'public');
+
+            $inspection = $booking->bookingInspections()->create([
+                'inspection_type' => 'after',
+                'inspected_by' => $request->user()->id,
+                'unit_condition' => $validated['unit_condition'],
+                'condition_notes' => $validated['condition_notes'],
+                'odometer' => $validated['odometer'],
+                'fuel_level' => $validated['fuel_level'],
+                'photo_path' => $photoPath,
+                'inspection_date' => $kembali,
+            ]);
+
+            if ($validated['unit_condition'] !== 'good') {
+                $inspection->damageReports()->create([
+                    'description' => $validated['damage_description'],
+                    'estimated_cost' => $validated['estimated_cost'],
+                    'final_cost' => null,
+                ]);
+            }
+
             if ($denda > 0) {
                 $booking->payments()->create([
                     'payment_type' => 'late_fee',
@@ -191,9 +430,9 @@ class BookingController extends Controller
                     'payment_method' => 'cash',
                     'status' => 'verified',
                     'verified_by' => $request->user()->id,
-                    'paid_at' => now(),
-                    'submitted_at' => now(),
-                    'verified_at' => now(),
+                    'paid_at' => $kembali,
+                    'submitted_at' => $kembali,
+                    'verified_at' => $kembali,
                 ]);
             }
 
@@ -202,7 +441,13 @@ class BookingController extends Controller
                 'late_fee' => $denda,
                 'status' => 'completed',
             ]);
-            $booking->motorcycleUnit()->update(['status' => 'available']);
+
+            $booking->motorcycleUnit()->update([
+                'unit_condition' => $validated['unit_condition'],
+                'status' => $validated['unit_condition'] === 'good'
+                    ? 'available'
+                    : 'maintenance',
+            ]);
         });
 
         ActivityLog::record(
@@ -213,15 +458,117 @@ class BookingController extends Controller
                 'batas_kembali' => $booking->end_date->format('d M Y H:i'),
                 'waktu_kembali' => $kembali->format('d M Y H:i'),
                 'denda' => $denda,
+                'kondisi_motor' => $validated['unit_condition'],
             ]
         );
 
         $pesan = $denda > 0
-            ? 'Motor sudah dikembalikan. Denda keterlambatan Rp ' . number_format($denda, 0, ',', '.') . '.'
-            : 'Motor sudah dikembalikan tepat waktu. Tidak ada denda.';
+            ? 'Motor dikembalikan. Denda keterlambatan Rp ' . number_format($denda, 0, ',', '.') . '.'
+            : 'Motor berhasil dikembalikan tanpa denda keterlambatan.';
 
         return redirect()
             ->route('admin.bookings.show', $booking)
             ->with('success', $pesan);
     }
+
+    public function finalizeDamageCost(Request $request, Booking $booking)
+    {
+        $validated = $request->validate([
+            'final_cost' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $hasil = DB::transaction(function () use ($booking, $validated) {
+
+            $booking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($booking->status !== 'completed') {
+                return 'not_completed';
+            }
+
+            $inspection = $booking->bookingInspections()
+                ->where('inspection_type', 'after')
+                ->first();
+
+            $damageReport = $inspection?->damageReports()->first();
+
+            if (!$damageReport) {
+                return 'no_report';
+            }
+
+            $damagePayment = $booking->payments()
+                ->where('payment_type', 'damage_fee')
+                ->whereIn('status', ['pending', 'rejected'])
+                ->latest()
+                ->lockForUpdate()
+                ->first();
+
+            if ($booking->payments()
+                ->where('payment_type', 'damage_fee')
+                ->where('status', 'verified')
+                ->exists()) {
+                return 'already_paid';
+            }
+
+            if ($damagePayment?->status === 'pending' && $damagePayment->payment_proof) {
+                return 'being_checked';
+            }
+
+            $finalCost = $validated['final_cost'];
+
+            $damageReport->update(['final_cost' => $finalCost]);
+            $booking->update(['damage_fee' => $finalCost]);
+
+            if ($finalCost > 0) {
+                if ($damagePayment) {
+                    $damagePayment->update([
+                        'amount' => $finalCost,
+                        'payment_method' => null,
+                        'payment_proof' => null,
+                        'status' => 'pending',
+                        'rejection_reason' => null,
+                        'paid_at' => null,
+                        'verified_by' => null,
+                        'verified_at' => null,
+                    ]);
+                } else {
+                    $booking->payments()->create([
+                        'payment_type' => 'damage_fee',
+                        'amount' => $finalCost,
+                        'payment_method' => null,
+                        'status' => 'pending',
+                        'submitted_at' => now(),
+                    ]);
+                }
+            } elseif ($damagePayment) {
+                $damagePayment->delete();
+            }
+
+            return 'success';
+        });
+
+        $messages = [
+            'not_completed' => 'Biaya kerusakan hanya bisa ditetapkan setelah pesanan selesai.',
+            'no_report' => 'Laporan kerusakan tidak ditemukan.',
+            'already_paid' => 'Biaya kerusakan sudah dibayar dan diverifikasi.',
+            'being_checked' => 'Bukti pembayaran sedang diperiksa. Nominal tidak bisa diubah.',
+        ];
+
+        if ($hasil !== 'success') {
+            return back()->with('error', $messages[$hasil]);
+        }
+
+        ActivityLog::record(
+            'pesanan.biaya_kerusakan',
+            'Menetapkan biaya kerusakan untuk pesanan ' . $booking->booking_code,
+            $booking,
+            ['biaya_final' => $validated['final_cost']]
+        );
+
+        return redirect()
+            ->route('admin.bookings.show', $booking)
+            ->with('success', 'Biaya final kerusakan berhasil ditetapkan.');
+    }
+
 }
