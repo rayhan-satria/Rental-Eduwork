@@ -153,6 +153,17 @@
                 dikembalikan {{ $booking->actual_return_date?->translatedFormat('d M Y, H:i') }}.
             </p>
         @endif
+
+        {{-- Biaya kerusakan, kalau ada --}}
+        @if ($booking->damage_fee > 0)
+            <div class="flex justify-between py-2 mt-2 text-red-700 font-semibold">
+                <span>Biaya kerusakan</span>
+                <span>Rp {{ number_format($booking->damage_fee, 0, ',', '.') }}</span>
+            </div>
+            <p class="text-sm text-gray-600">
+                Biaya kerusakan ditetapkan admin berdasarkan hasil inspeksi motor.
+            </p>
+        @endif
     </div>
 
     {{-- Pemberitahuan kalau bukti transfer terakhir ditolak admin --}}
@@ -346,6 +357,98 @@
                     Kirim bukti pembayaran
                 </button>
             </form>
+        </div>
+    @endif
+
+    @php
+        $tagihanKerusakan = $booking->payments
+            ->where('payment_type', 'damage_fee')
+            ->sortByDesc('id')
+            ->first();
+    @endphp
+
+    @if (
+        $booking->status === 'completed' &&
+        $booking->damage_fee > 0 &&
+        $tagihanKerusakan
+    )
+        <div class="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+            <h3 class="text-lg font-semibold text-gray-800">
+                Pembayaran Biaya Kerusakan
+            </h3>
+
+            <p class="mt-2 text-sm text-gray-600">
+                Total tagihan:
+                <span class="font-bold text-gray-900">
+                    Rp {{ number_format($tagihanKerusakan->amount, 0, ',', '.') }}
+                </span>
+            </p>
+
+            @if ($tagihanKerusakan->status === 'verified')
+                <p class="mt-4 text-sm font-medium text-green-700">
+                    Pembayaran biaya kerusakan sudah diverifikasi admin.
+                </p>
+
+            @elseif (
+                $tagihanKerusakan->status === 'pending' &&
+                $tagihanKerusakan->payment_proof
+            )
+                <p class="mt-4 text-sm text-yellow-700">
+                    Bukti pembayaran sedang diperiksa admin.
+                </p>
+
+            @elseif (
+                $tagihanKerusakan->status === 'pending' ||
+                $tagihanKerusakan->status === 'rejected'
+            )
+                @if ($tagihanKerusakan->status === 'rejected')
+                    <div class="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+                        <p class="font-semibold">Pembayaran ditolak.</p>
+                        <p class="mt-1">
+                            Alasan: {{ $tagihanKerusakan->rejection_reason }}
+                        </p>
+                        <p class="mt-1">
+                            Silakan unggah ulang bukti pembayaran.
+                        </p>
+                    </div>
+                @endif
+
+                <form
+                    action="{{ route('bookings.payments.store', $booking) }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    class="mt-5 space-y-4"
+                >
+                    @csrf
+
+                    <input type="hidden" name="payment_type" value="damage_fee">
+
+                    <div>
+                        <label class="mb-2 block text-sm font-medium text-gray-700">
+                            Bukti Transfer
+                        </label>
+
+                        <input
+                            type="file"
+                            name="payment_proof"
+                            accept="image/jpeg,image/png,image/webp"
+                            required
+                            class="block w-full text-sm text-gray-600"
+                        >
+
+                        @error('payment_proof')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+                    >
+                        Kirim Bukti Pembayaran
+                    </button>
+                </form>
+            @endif
         </div>
     @endif
 

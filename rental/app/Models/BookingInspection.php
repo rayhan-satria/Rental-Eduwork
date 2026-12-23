@@ -13,6 +13,7 @@ class BookingInspection extends Model
         'inspection_type',
         'inspected_by',
         'condition_notes',
+        'unit_condition',
         'odometer',
         'fuel_level',
         'photo_path',

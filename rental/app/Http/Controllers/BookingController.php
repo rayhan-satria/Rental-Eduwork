@@ -31,7 +31,10 @@ class BookingController extends Controller
         abort_unless($booking->user_id === auth()->id(), 403);
 
         $booking->cancelIfExpired();
-        $booking->load('motorcycleUnit.motorcycle');
+        $booking->load([
+            'motorcycleUnit.motorcycle',
+            'payments',
+            ]);
 
         return view('bookings.show', compact('booking'));
     }
