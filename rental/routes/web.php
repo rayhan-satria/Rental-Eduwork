@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\TermsController as AdminTermsController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\MotorcycleController;
 use App\Http\Controllers\Admin\MotorcycleUnitController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\BookingController;
@@ -120,6 +121,12 @@ Route::middleware(['auth', 'admin'])
         // Riwayat aktivitas admin: hanya bisa dilihat, tidak ada route untuk mengubah atau menghapus
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])
             ->name('activity-logs.index');
+
+        // Laporan transaksi, hanya untuk transaksi yang berhasil
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+        Route::get('/reports/export', [ReportController::class, 'export'])
+            ->name('reports.export');
     });
 
 // Catalog
