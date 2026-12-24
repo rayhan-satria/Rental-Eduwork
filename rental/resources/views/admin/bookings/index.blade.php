@@ -17,15 +17,22 @@
                 </div>
             @endif
 
-            <form method="GET" action="{{ route('admin.bookings.index') }}" class="mb-4">
-                <label for="status" class="mr-2 text-sm text-gray-600">Filter status:</label>
-                <select name="status" id="status" onchange="this.form.submit()" class="rounded border-gray-300 text-sm">
-                    <option value="">Semua status</option>
-                    @foreach (\App\Models\Booking::STATUSES as $value => $label)
-                        <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </form>
+            <div class="flex gap-3">
+                <form method="GET" action="{{ route('admin.bookings.index') }}" class="mb-4">
+                    <label for="status" class="mr-2 text-sm text-gray-600">Filter status:</label>
+                    <select name="status" id="status" onchange="this.form.submit()" class="rounded border-gray-300 text-sm">
+                        <option value="">Semua status</option>
+                        @foreach (\App\Models\Booking::STATUSES as $value => $label)
+                            <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </form>
+
+                <a href="{{ route('admin.reports.index') }}"
+                    class="px-4 py-2 mb-6 bg-teal-700 text-white rounded-md hover:bg-teal-80000">
+                    Lihat Laporan
+                </a>
+            </div>
 
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
                 <table class="min-w-full text-sm">
