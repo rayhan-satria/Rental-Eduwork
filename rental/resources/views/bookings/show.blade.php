@@ -313,7 +313,7 @@
             <form method="POST" action="{{ route('bookings.payments.store', $booking) }}" enctype="multipart/form-data" class="mt-5">
                 @csrf
 
-                <p class="font-semibold mb-2">Pilih jenis pembayaran</p>
+                <p class="font-semibold mb-2">Bukti pembayaran</p>
 
                 <label class="flex items-center justify-between gap-3 p-4 mb-3 rounded-lg border border-gray-300 cursor-pointer">
                     <span class="flex items-center gap-3">
