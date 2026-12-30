@@ -6,10 +6,13 @@
 
     <title>@yield('title', 'Roda Dua Rental')</title>
 
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="text-gray-900 bg-gray-50 font-sans antialiased">
+<body class="text-gray-900 bg-gray-50 font-sans antialiased min-h-screen flex flex-col">
 
     <x-customer.navbar />
 
