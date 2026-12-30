@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Booking;
 use App\Models\MotorcycleUnit;
+use App\Services\MidtransService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -40,12 +41,23 @@ class BookingController extends Controller
     }
 
     // Customer membatalkan pesanannya sendiri, hanya selama belum dibayar
-    public function cancel(Booking $booking)
+    public function cancel(Booking $booking, MidtransService $midtrans)
     {
         abort_unless($booking->user_id === auth()->id(), 403);
 
         if ($booking->status !== 'pending_payment') {
             return back()->with('error', 'Pesanan ini sudah diproses, jadi tidak bisa dibatalkan dari sini. Hubungi admin.');
+        }
+
+        // Pastikan dulu tidak ada pembayaran online yang ternyata sudah masuk
+        foreach ($booking->payments()->where('payment_method', 'midtrans')->where('status', 'pending')->get() as $payment) {
+            $payment->setRelation('booking', $booking);
+
+            if ($midtrans->sync($payment) === 'lunas') {
+                return redirect()
+                    ->route('bookings.show', $booking)
+                    ->with('error', 'Pembayaran kamu sudah masuk, jadi pesanan tidak dibatalkan. Hubungi admin kalau tetap ingin membatalkan.');
+            }
         }
 
         $booking->update(['status' => 'cancelled']);
@@ -64,20 +76,14 @@ class BookingController extends Controller
             $motorcycleUnit->unit_condition !== 'good'
         ) {
             return redirect()
-                ->route('dashboard')
+                ->route('catalog.index')
                 ->with('error', 'Unit motor ini sedang tidak tersedia.');
         }
 
         // Jadwal unit ini yang sudah dipesan orang, supaya customer tahu sebelum memilih tanggal
         $bookedRanges = Booking::where('motorcycle_unit_id', $motorcycleUnit->id)
             ->where('end_date', '>=', now())
-            ->where(function ($query) {
-                $query->whereIn('status', ['waiting_verification', 'approved', 'ongoing'])
-                    ->orWhere(function ($query) {
-                        $query->where('status', 'pending_payment')
-                            ->where('hold_expires_at', '>', now());
-                    });
-            })
+            ->mengunciUnit()
             ->orderBy('start_date')
             ->get(['start_date', 'end_date']);
 
@@ -86,6 +92,13 @@ class BookingController extends Controller
 
     public function store(Request $request)
     {
+        // Sesuai ketentuan sewa: hanya akun yang sudah diverifikasi admin yang boleh memesan
+        if (! $request->user()->is_verified) {
+            return back()->withInput()->withErrors([
+                'error' => 'Akun kamu belum diverifikasi admin, jadi belum bisa memesan.',
+            ]);
+        }
+
         // 1. Validasi input
         $request->validate([
             'motorcycle_unit_id' => 'required|exists:motorcycle_units,id',
@@ -93,6 +106,7 @@ class BookingController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_date' => 'required|date',
             'end_time' => 'required|date_format:H:i',
+            'agree_terms' => 'accepted',
         ]);
 
         // Gabungkan tanggal dan jam, supaya jam sewa ikut tersimpan
@@ -158,17 +172,7 @@ class BookingController extends Controller
         )
             ->where('start_date', '<', $endAt)
             ->where('end_date', '>', $startAt)
-            ->where(function ($query) {
-                $query->whereIn('status', [
-                    'waiting_verification',
-                    'approved',
-                    'ongoing'
-                ])
-                ->orWhere(function ($query) {
-                    $query->where('status', 'pending_payment')
-                          ->where('hold_expires_at', '>', now());
-                });
-            })
+            ->mengunciUnit()
             ->exists();
 
         if ($existingBookings) {

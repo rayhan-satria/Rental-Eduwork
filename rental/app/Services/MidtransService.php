@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Payment;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -57,15 +58,22 @@ class MidtransService
     {
         $base = $this->production() ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
 
-        return $this->http()->get($base . '/v2/' . $orderId . '/status')->json() ?? [];
+        try {
+            return $this->http()->get($base . '/v2/' . $orderId . '/status')->json() ?? [];
+        } catch (ConnectionException $e) {
+            // Internet putus atau Midtrans tidak menjawab: anggap belum ada kabar, jangan sampai error 500
+            report($e);
+
+            return [];
+        }
     }
 
     // Menyamakan status pembayaran di database dengan status di Midtrans.
-    // Hasil: 'lunas', 'menunggu', atau 'gagal'.
+    // Hasil: 'lunas', 'menunggu', 'gagal', atau 'batal' (uang masuk, tapi pesanannya sudah dibatalkan).
     public function sync(Payment $payment): string
     {
         if ($payment->status === 'verified') {
-            return 'lunas';
+            return $payment->booking->status === 'cancelled' ? 'batal' : 'lunas';
         }
 
         $data = $this->status($payment->gateway_order_id);
@@ -83,6 +91,7 @@ class MidtransService
             DB::transaction(function () use ($payment) {
                 $payment->update([
                     'status' => 'verified',
+                    'rejection_reason' => null,
                     'paid_at' => now(),
                     'verified_at' => now(),
                 ]);
@@ -93,7 +102,7 @@ class MidtransService
                 }
             });
 
-            return 'lunas';
+            return $payment->booking->status === 'cancelled' ? 'batal' : 'lunas';
         }
 
         if (in_array($status, ['expire', 'cancel', 'deny', 'failure'], true)) {

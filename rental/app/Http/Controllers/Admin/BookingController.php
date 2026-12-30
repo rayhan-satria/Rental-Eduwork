@@ -365,13 +365,16 @@ class BookingController extends Controller
             return back()->with('error', 'Hanya pesanan berstatus Sedang Disewa yang bisa dikembalikan.');
         }
 
+        // Odometer tidak mungkin berkurang dari saat motor diambil
+        $odometerAwal = (int) $booking->bookingInspections()->where('inspection_type', 'before')->value('odometer');
+
         $validated = $request->validate([
             'unit_condition' => [
                 'required',
                 Rule::in(['good', 'needs_repair', 'damaged']),
             ],
             'condition_notes' => ['required', 'string', 'max:2000'],
-            'odometer' => ['required', 'integer', 'min:0'],
+            'odometer' => ['required', 'integer', 'min:' . $odometerAwal],
             'fuel_level' => [
                 'required',
                 Rule::in(['low', 'medium', 'high']),

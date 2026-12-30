@@ -26,10 +26,18 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
-            'phone_number' => ['required', 'string', 'max:20'],
+            // Boleh nomor luar negeri. Contoh: 081234567890 atau +31 6 12345678
+            'phone_number' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{7,}$/'],
             'address' => ['required', 'string', 'max:255'],
             'ktp_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
             'sim_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'phone_number.regex' => 'No. HP hanya boleh berisi angka, minimal 8 digit. Contoh: 081234567890.',
         ];
     }
 }

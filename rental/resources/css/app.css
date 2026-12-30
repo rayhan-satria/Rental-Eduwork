@@ -5,3 +5,99 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Tema gelap untuk halaman customer dan halaman akun (class "tema-gelap" di <html>).
+   Halaman admin tidak memakai class ini, jadi tetap terang. */
+.tema-gelap {
+    color-scheme: dark;
+}
+
+.tema-gelap input:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]),
+.tema-gelap select,
+.tema-gelap textarea {
+    background-color: theme('colors.zinc.800');
+    border-color: theme('colors.zinc.600');
+    color: theme('colors.white');
+}
+
+.tema-gelap input:read-only:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]) {
+    background-color: theme('colors.zinc.900');
+    color: theme('colors.zinc.400');
+}
+
+.tema-gelap input:focus:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]),
+.tema-gelap select:focus,
+.tema-gelap textarea:focus {
+    border-color: theme('colors.teal.300');
+    --tw-ring-color: theme('colors.teal.300');
+}
+
+.tema-gelap input[type="radio"],
+.tema-gelap input[type="checkbox"] {
+    border-color: theme('colors.zinc.500');
+}
+
+.tema-gelap input[type="radio"]:not(:checked),
+.tema-gelap input[type="checkbox"]:not(:checked) {
+    background-color: theme('colors.zinc.800');
+}
+
+.tema-gelap input[type="radio"]:checked,
+.tema-gelap input[type="checkbox"]:checked {
+    background-color: theme('colors.teal.600');
+}
+
+/* Komponen form Breeze di halaman login, daftar, dan lainnya */
+.tema-gelap .text-gray-600,
+.tema-gelap .text-gray-700:not(.bg-gray-200) {
+    color: theme('colors.zinc.300');
+}
+
+.tema-gelap .text-teal-700 {
+    color: theme('colors.teal.300');
+}
+
+.tema-gelap .text-red-600 {
+    color: theme('colors.red.300');
+}
+
+/* Halaman profil memakai potongan form yang sama dengan admin, jadi warnanya diganti di sini */
+.tema-gelap .profil :is(.text-gray-900, .text-gray-800) {
+    color: theme('colors.white');
+}
+
+.tema-gelap .profil .bg-white {
+    background-color: theme('colors.zinc.900');
+    border-color: theme('colors.zinc.600');
+}
+
+.tema-gelap .profil button.bg-white:hover {
+    background-color: theme('colors.zinc.800');
+}
+
+.tema-gelap .profil .bg-green-50 {
+    background-color: rgb(52 211 153 / 0.12);
+    border-color: rgb(52 211 153 / 0.35);
+}
+
+.tema-gelap .profil .bg-yellow-50 {
+    background-color: rgb(250 204 21 / 0.1);
+    border-color: rgb(250 204 21 / 0.3);
+}
+
+.tema-gelap .profil .bg-red-50 {
+    background-color: rgb(248 113 113 / 0.12);
+    border-color: rgb(248 113 113 / 0.35);
+}
+
+.tema-gelap .profil :is(.text-green-600, .text-green-700, .text-green-800) {
+    color: theme('colors.emerald.300');
+}
+
+.tema-gelap .profil :is(.text-yellow-700, .text-yellow-800) {
+    color: theme('colors.yellow.200');
+}
+
+.tema-gelap .profil :is(.text-red-600, .text-red-700, .text-red-800) {
+    color: theme('colors.red.300');
+}

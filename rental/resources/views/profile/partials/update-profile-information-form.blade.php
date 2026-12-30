@@ -138,11 +138,11 @@
             <x-text-input 
                 id="phone_number" 
                 name="phone_number" 
-                type="text" 
+                type="tel" 
                 class="mt-1 block w-full" 
                 :value="old('phone_number', $user->phone_number)" 
                 required 
-                autocomplete="phone_number" 
+                autocomplete="tel" 
             />
             <x-input-error 
                 class="mt-2" 
@@ -181,7 +181,7 @@
                 class="mt-1 block w-full" 
                 :value="old('address', $user->address)" 
                 required 
-                autocomplete="address" 
+                autocomplete="street-address" 
             />
             <x-input-error 
                 class="mt-2" 
