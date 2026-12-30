@@ -1,10 +1,7 @@
 <x-app-layout>
-    <x-slot name="title">Pengaturan</x-slot>
+    <x-slot name="title">DP dan Denda</x-slot>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Pengaturan</h2>
-            <a href="{{ route('admin.holidays.index') }}" class="px-4 py-2 bg-teal-700 text-white text-sm rounded-md hover:bg-teal-800">Atur Hari Libur</a>
-        </div>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">DP dan Denda</h2>
     </x-slot>
 
     <div class="py-8">
@@ -60,15 +57,6 @@
                         <p class="text-sm text-gray-500 mt-1">Telat lebih dari sekian jam dihitung sewa tambahan: 1x harga harian motor untuk tiap 24 jam.</p>
                         @error('late_daily_after_hours') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
                     </div>
-                </div>
-
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="font-semibold text-lg">Syarat dan Ketentuan</h3>
-                    <p class="text-sm text-gray-500 mt-1">Isi halaman Syarat dan Ketentuan diedit langsung di halamannya.</p>
-                    <a href="{{ route('admin.terms.edit') }}"
-                        class="inline-block mt-3 px-4 py-2 rounded-md border border-teal-700 text-teal-700 text-sm font-semibold hover:bg-teal-50">
-                        Edit Syarat dan Ketentuan
-                    </a>
                 </div>
 
                 <button type="submit" class="px-5 py-2 rounded-md bg-teal-700 text-white font-semibold hover:bg-teal-800">

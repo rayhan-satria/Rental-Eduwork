@@ -1,152 +1,82 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ Auth::user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}">
-                        <span class="text-lg font-bold text-teal-700">Roda Dua Rental</span>
-                    </a>
-                </div>
+@php
+    // Angka kecil di menu: hal yang perlu dikerjakan admin
+    $pesananMenunggu = \App\Models\Booking::where('status', 'waiting_verification')->count();
+    $pelangganMenunggu = \App\Models\User::where('role', 'customer')->where('is_verified', false)->count();
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                  <x-nav-link :href="Auth::user()->role === 'admin' ? route('admin.dashboard') : route('dashboard')" :active="request()->routeIs('dashboard', 'admin.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    @if (Auth::user()->role === 'admin')
-                        <x-nav-link :href="route('admin.motorcycles.index')" :active="request()->routeIs('admin.motorcycles.*')">
-                            Armada Motor
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.motorcycle-units.index')" :active="request()->routeIs('admin.motorcycle-units.*')">
-                            Unit Motor
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.bank-accounts.index')" :active="request()->routeIs('admin.bank-accounts.*')">
-                            Rekening
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
-                            Pesanan Masuk
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.holidays.index')" :active="request()->routeIs('admin.holidays.*')">
-                            Hari Libur
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
-                            Pengaturan
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
-                            Riwayat Aktivitas
-                        </x-nav-link>
-                        <x-nav-link :href="route('catalog.index')">
-                            Lihat Katalog
-                        </x-nav-link>
+    // Menu admin per kelompok. Mau menambah menu? Cukup tambah satu baris di sini.
+    // Urutannya: tulisan, nama route, pola route yang dianggap aktif, angka (opsional)
+    $menuAdmin = [
+        '' => [
+            ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
+        ],
+        'Transaksi' => [
+            ['Pesanan Masuk', 'admin.bookings.index', 'admin.bookings.*', $pesananMenunggu],
+            ['Laporan', 'admin.reports.index', 'admin.reports.*'],
+            ['Pelanggan', 'admin.customers.index', 'admin.customers.*', $pelangganMenunggu],
+        ],
+        'Armada' => [
+            ['Jenis Motor', 'admin.motorcycles.index', 'admin.motorcycles.*'],
+            ['Unit Motor', 'admin.motorcycle-units.index', 'admin.motorcycle-units.*'],
+        ],
+        'Pengaturan' => [
+            ['DP dan Denda', 'admin.settings.edit', 'admin.settings.*'],
+            ['Hari Libur', 'admin.holidays.index', 'admin.holidays.*'],
+            ['Rekening', 'admin.bank-accounts.index', 'admin.bank-accounts.*'],
+            ['Syarat dan Ketentuan', 'admin.terms.edit', 'admin.terms.*'],
+            ['Riwayat Aktivitas', 'admin.activity-logs.index', 'admin.activity-logs.*'],
+        ],
+    ];
+@endphp
+
+<div x-data="{ open: false }" @keydown.escape.window="open = false">
+    {{-- Baris atas, hanya di HP dan tablet --}}
+    <div class="lg:hidden flex items-center justify-between h-16 px-4 border-b border-zinc-800 bg-zinc-950 text-white">
+        <a href="{{ route('admin.dashboard') }}" class="text-lg font-semibold">Roda Dua Rental</a>
+        <button type="button" @click="open = true" :aria-expanded="open" aria-controls="menu-admin"
+            class="px-4 py-2 rounded-lg border border-zinc-700 text-sm font-medium hover:bg-zinc-800">
+            Menu
+        </button>
+    </div>
+
+    {{-- Latar gelap saat menu dibuka di HP --}}
+    <div x-show="open" x-cloak @click="open = false" class="lg:hidden fixed inset-0 z-30 bg-black/50"></div>
+
+    {{-- Menu samping --}}
+    <aside id="menu-admin" :class="{ 'flex': open, 'hidden': ! open }"
+        class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-zinc-800 bg-zinc-950 text-zinc-300">
+        <div class="flex items-center justify-between h-16 px-5 shrink-0 border-b border-zinc-800">
+            <a href="{{ route('admin.dashboard') }}" class="text-lg font-semibold text-white">Roda Dua Rental</a>
+            <button type="button" @click="open = false" aria-label="Tutup menu" class="lg:hidden px-2 text-2xl leading-none hover:text-white">&times;</button>
+        </div>
+
+        <nav aria-label="Menu admin" class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+            @foreach ($menuAdmin as $kelompok => $daftarMenu)
+                <div>
+                    @if ($kelompok)
+                        <p class="px-3 mb-1 text-xs font-semibold text-zinc-400">{{ $kelompok }}</p>
                     @endif
+
+                    @foreach ($daftarMenu as $menu)
+                        @php $aktif = request()->routeIs($menu[2]); @endphp
+                        <a href="{{ route($menu[1]) }}" @if ($aktif) aria-current="page" @endif
+                            class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium {{ $aktif ? 'bg-teal-700 text-white' : 'hover:bg-zinc-800 hover:text-white' }}">
+                            {{ $menu[0] }}
+                            @if (($menu[3] ?? 0) > 0)
+                                <span class="px-2 py-0.5 rounded-full bg-amber-300 text-xs font-semibold text-zinc-950">{{ $menu[3] }}</span>
+                            @endif
+                        </a>
+                    @endforeach
                 </div>
-            </div>
+            @endforeach
+        </nav>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div> Halo, {{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
-
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+        <div class="shrink-0 px-3 py-4 border-t border-zinc-800 text-sm font-medium">
+            <a href="{{ route('catalog.index') }}" class="block px-3 py-2 rounded-lg hover:bg-zinc-800 hover:text-white">Lihat Katalog</a>
+            <a href="{{ route('profile.edit') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('profile.*') ? 'bg-teal-700 text-white' : 'hover:bg-zinc-800 hover:text-white' }}">Profil ({{ Auth::user()->name }})</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="w-full px-3 py-2 rounded-lg text-left hover:bg-zinc-800 hover:text-white">Keluar</button>
+            </form>
         </div>
-    </div>
-
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-         <x-responsive-nav-link :href="Auth::user()->role === 'admin' ? route('admin.dashboard') : route('dashboard')" :active="request()->routeIs('dashboard', 'admin.dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            @if (Auth::user()->role === 'admin')
-                <x-responsive-nav-link :href="route('admin.motorcycles.index')" :active="request()->routeIs('admin.motorcycles.*')">
-                    Armada Motor
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.motorcycle-units.index')" :active="request()->routeIs('admin.motorcycle-units.*')">
-                    Unit Motor
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.bank-accounts.index')" :active="request()->routeIs('admin.bank-accounts.*')">
-                    Rekening
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
-                    Pesanan Masuk
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.holidays.index')" :active="request()->routeIs('admin.holidays.*')">
-                    Hari Libur
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
-                    Pengaturan
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
-                    Riwayat Aktivitas
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('catalog.index')">
-                    Lihat Katalog
-                </x-responsive-nav-link>
-            @endif
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">Halo, {{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
-    </div>
-</nav>
+    </aside>
+</div>

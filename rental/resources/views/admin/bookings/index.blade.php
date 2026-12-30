@@ -19,7 +19,7 @@
 
             <div class="flex gap-3">
                 <form method="GET" action="{{ route('admin.bookings.index') }}" class="mb-4">
-                    <label for="status" class="mr-2 text-sm text-gray-600">Filter status:</label>
+                    <label for="status" class="mr-2 text-sm text-zinc-300">Filter status:</label>
                     <select name="status" id="status" onchange="this.form.submit()" class="rounded border-gray-300 text-sm">
                         <option value="">Semua status</option>
                         @foreach (\App\Models\Booking::STATUSES as $value => $label)
@@ -29,7 +29,7 @@
                 </form>
 
                 <a href="{{ route('admin.reports.index') }}"
-                    class="px-4 py-2 mb-6 bg-teal-700 text-white rounded-md hover:bg-teal-80000">
+                    class="px-4 py-2 mb-6 bg-teal-700 text-white rounded-md hover:bg-teal-800">
                     Lihat Laporan
                 </a>
             </div>
@@ -76,7 +76,7 @@
                 </table>
             </div>
 
-            <div class="mt-4">{{ $bookings->links() }}</div>
+            <div class="mt-4 [&_p]:text-zinc-300">{{ $bookings->links() }}</div>
         </div>
     </div>
 </x-app-layout>

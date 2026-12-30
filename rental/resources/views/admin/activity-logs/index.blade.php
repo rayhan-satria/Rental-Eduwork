@@ -25,7 +25,7 @@
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <p class="mb-4 text-sm text-gray-600">
+            <p class="mb-4 text-sm text-zinc-300">
                 Semua tindakan penting admin tercatat otomatis di sini. Catatan ini tidak bisa diubah atau dihapus dari aplikasi.
             </p>
 
@@ -77,7 +77,7 @@
                 </table>
             </div>
 
-            <div class="mt-4">{{ $logs->links() }}</div>
+            <div class="mt-4 [&_p]:text-zinc-300">{{ $logs->links() }}</div>
         </div>
     </div>
 </x-app-layout>
