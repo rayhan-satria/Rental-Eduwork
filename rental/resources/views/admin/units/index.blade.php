@@ -27,12 +27,12 @@
             {{-- Cari dan filter --}}
             <form method="GET" action="{{ route('admin.motorcycle-units.index') }}" class="mb-4 flex flex-wrap items-end gap-3">
                 <div>
-                    <label for="q" class="block text-xs text-gray-600 mb-1">Cari plat nomor</label>
+                    <label for="q" class="block text-xs text-zinc-300 mb-1">Cari plat nomor</label>
                     <input type="text" id="q" name="q" value="{{ $q }}" placeholder="DK 1234 AB"
                         class="rounded-md border-gray-300 text-sm w-44">
                 </div>
                 <div>
-                    <label for="motorcycle_id" class="block text-xs text-gray-600 mb-1">Jenis motor</label>
+                    <label for="motorcycle_id" class="block text-xs text-zinc-300 mb-1">Jenis motor</label>
                     <select id="motorcycle_id" name="motorcycle_id" onchange="this.form.submit()" class="rounded-md border-gray-300 text-sm">
                         <option value="">Semua jenis</option>
                         @foreach ($motorcycles as $motorcycle)
@@ -41,7 +41,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="status" class="block text-xs text-gray-600 mb-1">Status</label>
+                    <label for="status" class="block text-xs text-zinc-300 mb-1">Status</label>
                     <select id="status" name="status" onchange="this.form.submit()" class="rounded-md border-gray-300 text-sm">
                         <option value="">Semua status</option>
                         @foreach (\App\Models\MotorcycleUnit::STATUSES as $value => $label)
@@ -51,9 +51,9 @@
                 </div>
                 <button type="submit" class="px-4 py-2 rounded-md bg-teal-700 text-white text-sm hover:bg-teal-800">Cari</button>
                 @if ($q !== '' || $status || $motorcycleId)
-                    <a href="{{ route('admin.motorcycle-units.index') }}" class="px-2 py-2 text-sm text-gray-600 hover:underline">Reset</a>
+                    <a href="{{ route('admin.motorcycle-units.index') }}" class="px-2 py-2 text-sm text-zinc-300 hover:underline">Reset</a>
                 @endif
-                <p class="ml-auto text-sm text-gray-500">{{ $units->total() }} unit</p>
+                <p class="ml-auto text-sm text-zinc-300">{{ $units->total() }} unit</p>
             </form>
 
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
@@ -112,7 +112,7 @@
                 </table>
             </div>
 
-            <div class="mt-4">{{ $units->links() }}</div>
+            <div class="mt-4 [&_p]:text-zinc-300">{{ $units->links() }}</div>
         </div>
     </div>
 </x-app-layout>

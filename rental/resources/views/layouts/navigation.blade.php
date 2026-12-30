@@ -30,7 +30,7 @@
 
 <div x-data="{ open: false }" @keydown.escape.window="open = false">
     {{-- Baris atas, hanya di HP dan tablet --}}
-    <div class="lg:hidden flex items-center justify-between h-16 px-4 bg-zinc-950 text-white">
+    <div class="lg:hidden flex items-center justify-between h-16 px-4 border-b border-zinc-800 bg-zinc-950 text-white">
         <a href="{{ route('admin.dashboard') }}" class="text-lg font-semibold">Roda Dua Rental</a>
         <button type="button" @click="open = true" :aria-expanded="open" aria-controls="menu-admin"
             class="px-4 py-2 rounded-lg border border-zinc-700 text-sm font-medium hover:bg-zinc-800">
@@ -43,7 +43,7 @@
 
     {{-- Menu samping --}}
     <aside id="menu-admin" :class="{ 'flex': open, 'hidden': ! open }"
-        class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col bg-zinc-950 text-zinc-300">
+        class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-zinc-800 bg-zinc-950 text-zinc-300">
         <div class="flex items-center justify-between h-16 px-5 shrink-0 border-b border-zinc-800">
             <a href="{{ route('admin.dashboard') }}" class="text-lg font-semibold text-white">Roda Dua Rental</a>
             <button type="button" @click="open = false" aria-label="Tutup menu" class="lg:hidden px-2 text-2xl leading-none hover:text-white">&times;</button>

@@ -53,7 +53,7 @@
 
             {{-- Ringkasan pesanan --}}
             <div>
-                <h3 class="font-semibold text-gray-800 mb-3">Pesanan</h3>
+                <h3 class="font-semibold text-white mb-3">Pesanan</h3>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white shadow-sm rounded-xl p-5">
                         <p class="text-sm text-gray-600">Total pesanan</p>
@@ -79,7 +79,7 @@
 
             {{-- Ringkasan armada --}}
             <div>
-                <h3 class="font-semibold text-gray-800 mb-3">Armada</h3>
+                <h3 class="font-semibold text-white mb-3">Armada</h3>
                 <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
                     <div class="bg-white shadow-sm rounded-xl p-5">
                         <p class="text-sm text-gray-600">Jenis motor</p>

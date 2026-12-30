@@ -16,7 +16,7 @@
                 <div class="mb-4 p-3 bg-green-100 text-green-800 rounded-md">{{ session('success') }}</div>
             @endif
 
-            <p class="mb-4 text-sm text-gray-600">Rekening yang berstatus Aktif tampil di halaman pembayaran customer.</p>
+            <p class="mb-4 text-sm text-zinc-300">Rekening yang berstatus Aktif tampil di halaman pembayaran customer.</p>
 
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
                 <table class="min-w-full text-sm">
@@ -64,7 +64,7 @@
                 </table>
             </div>
 
-            <div class="mt-4">{{ $bankAccounts->links() }}</div>
+            <div class="mt-4 [&_p]:text-zinc-300">{{ $bankAccounts->links() }}</div>
         </div>
     </div>
 </x-app-layout>

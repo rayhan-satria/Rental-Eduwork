@@ -6,7 +6,7 @@
 
     <div class="py-8">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <p class="mb-4 text-sm text-gray-600">
+            <p class="mb-4 text-sm text-zinc-300">
                 Klik di dalam kotak kuning lalu ketik seperti biasa. Tekan Enter untuk menambah poin baru.
                 Tampilan di sini sama dengan yang dilihat customer.
             </p>
@@ -34,7 +34,7 @@
 
                 <div class="mt-5 flex flex-wrap items-center gap-3">
                     <button type="submit" class="px-5 py-2 rounded-md bg-teal-700 text-white font-semibold hover:bg-teal-800">Simpan</button>
-                    <a href="{{ route('terms.index') }}" class="text-gray-600 hover:underline">Batal</a>
+                    <a href="{{ route('terms.index') }}" class="text-zinc-300 hover:underline">Batal</a>
                 </div>
             </form>
 
@@ -42,7 +42,7 @@
                 onsubmit="return confirm('Kembalikan ke isi bawaan? Semua hasil edit akan hilang.');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="text-sm text-red-600 hover:underline">Kembalikan ke isi bawaan</button>
+                <button type="submit" class="text-sm text-red-400 hover:underline">Kembalikan ke isi bawaan</button>
             </form>
         </div>
     </div>

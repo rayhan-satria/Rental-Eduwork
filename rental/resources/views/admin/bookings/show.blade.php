@@ -766,7 +766,7 @@
                 </div>
             @endif
 
-            <a href="{{ route('admin.bookings.index') }}" class="inline-block text-teal-700 font-semibold hover:underline">
+            <a href="{{ route('admin.bookings.index') }}" class="inline-block text-teal-300 font-semibold hover:underline">
                 &larr; Kembali ke daftar pesanan
             </a>
         </div>

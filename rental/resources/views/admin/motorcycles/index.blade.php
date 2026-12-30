@@ -22,12 +22,12 @@
             {{-- Cari dan filter --}}
             <form method="GET" action="{{ route('admin.motorcycles.index') }}" class="mb-4 flex flex-wrap items-end gap-3">
                 <div>
-                    <label for="q" class="block text-xs text-gray-600 mb-1">Cari motor</label>
+                    <label for="q" class="block text-xs text-zinc-300 mb-1">Cari motor</label>
                     <input type="text" id="q" name="q" value="{{ $q }}" placeholder="Merek atau model"
                         class="rounded-md border-gray-300 text-sm w-56">
                 </div>
                 <div>
-                    <label for="category" class="block text-xs text-gray-600 mb-1">Kategori</label>
+                    <label for="category" class="block text-xs text-zinc-300 mb-1">Kategori</label>
                     <select id="category" name="category" onchange="this.form.submit()" class="rounded-md border-gray-300 text-sm">
                         <option value="">Semua kategori</option>
                         @foreach (['matic' => 'Matic', 'manual' => 'Manual', 'sport' => 'Sport'] as $value => $label)
@@ -37,9 +37,9 @@
                 </div>
                 <button type="submit" class="px-4 py-2 rounded-md bg-teal-700 text-white text-sm hover:bg-teal-800">Cari</button>
                 @if ($q !== '' || $category)
-                    <a href="{{ route('admin.motorcycles.index') }}" class="px-2 py-2 text-sm text-gray-600 hover:underline">Reset</a>
+                    <a href="{{ route('admin.motorcycles.index') }}" class="px-2 py-2 text-sm text-zinc-300 hover:underline">Reset</a>
                 @endif
-                <p class="ml-auto text-sm text-gray-500">{{ $motorcycles->total() }} jenis motor</p>
+                <p class="ml-auto text-sm text-zinc-300">{{ $motorcycles->total() }} jenis motor</p>
             </form>
 
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
@@ -100,7 +100,7 @@
                 </table>
             </div>
 
-            <div class="mt-4">{{ $motorcycles->links() }}</div>
+            <div class="mt-4 [&_p]:text-zinc-300">{{ $motorcycles->links() }}</div>
         </div>
     </div>
 </x-app-layout>
