@@ -100,7 +100,11 @@ Disimpan di tabel `settings` (`Setting::get()` dan `Setting::set()`).
 | `late_daily_after_hours` | 6 | Batas jam sebelum dihitung 1 hari |
 | `terms_html` | kosong | Syarat dan Ketentuan hasil edit admin. Kosong berarti pakai isi bawaan |
 
-Setiap perubahan pengaturan, rekening, syarat ketentuan, dan tindakan admin pada pesanan tercatat di menu **Riwayat Aktivitas** (tabel `activity_logs`). Catatan ini tidak bisa diubah atau dihapus dari aplikasi.
+### Hari libur
+
+Admin mengatur tanggal tutup di **Pengaturan > Atur Hari Libur** (tabel `settings`, kunci `hari_libur`). Di tanggal itu motor tidak bisa diambil atau dikembalikan. Sewa yang melewati hari libur tetap boleh. Pesanan yang sudah ada tidak dibatalkan otomatis, admin hanya diberi tahu kode pesanannya.
+
+Setiap perubahan pengaturan, hari libur, rekening, syarat ketentuan, dan tindakan admin pada pesanan tercatat di menu **Riwayat Aktivitas** (tabel `activity_logs`). Catatan ini tidak bisa diubah atau dihapus dari aplikasi.
 
 ## 6. Menyiapkan Midtrans untuk pengembangan
 

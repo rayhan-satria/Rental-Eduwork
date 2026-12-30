@@ -4,6 +4,8 @@
 
 @section('content')
 
+    @include('partials.data-libur', ['holidays' => $holidays])
+
     {{-- Banner lebar: tulisan di kiri, motor bergantian di kanan --}}
     <section class="relative overflow-hidden bg-zinc-950 bg-cover bg-bottom" style="background-image: url('{{ asset('images/banner-malam.webp') }}')">
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-28 lg:py-0 lg:h-[42rem] lg:flex lg:items-center">
@@ -63,13 +65,13 @@
             class="bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
             <div>
                 <label for="cepat_mulai" class="block text-sm font-semibold mb-1.5">Mulai sewa</label>
-                <input type="date" id="cepat_mulai" name="start_date" required data-mulai="cepat_selesai"
+                <input type="date" data-kalender id="cepat_mulai" name="start_date" required data-mulai="cepat_selesai"
                     value="{{ request('start_date') }}" min="{{ now()->toDateString() }}"
                     class="w-full rounded-xl border-gray-300 focus:border-teal-600 focus:ring-teal-600">
             </div>
             <div>
                 <label for="cepat_selesai" class="block text-sm font-semibold mb-1.5">Selesai sewa</label>
-                <input type="date" id="cepat_selesai" name="end_date" required
+                <input type="date" data-kalender id="cepat_selesai" name="end_date" required
                     value="{{ request('end_date') }}" min="{{ request('start_date', now()->toDateString()) }}"
                     class="w-full rounded-xl border-gray-300 focus:border-teal-600 focus:ring-teal-600">
             </div>
@@ -174,7 +176,7 @@
                             Tanggal mulai
                         </label>
                         <input
-                            type="date"
+                            type="date" data-kalender
                             id="start_date" data-mulai="end_date"
                             name="start_date"
                             value="{{ request('start_date') }}"
@@ -188,7 +190,7 @@
                             Tanggal selesai
                         </label>
                         <input
-                            type="date"
+                            type="date" data-kalender
                             id="end_date"
                             name="end_date"
                             value="{{ request('end_date') }}"
@@ -215,6 +217,14 @@
             @if (session('error'))
                 <div role="alert" class="mb-6 rounded-2xl bg-red-500/10 border border-red-400/30 p-4 text-sm font-semibold text-red-200">
                     {{ session('error') }}
+                </div>
+            @endif
+
+            {{-- Tanggal yang dicari kena hari libur --}}
+            @if ($libur)
+                <div role="alert" class="mb-6 rounded-2xl bg-yellow-400/10 border border-yellow-400/30 p-4 text-sm text-yellow-200">
+                    <span class="font-semibold">Rental libur {{ $libur->date_label }} ({{ $libur->name }}).</span>
+                    Motor tidak bisa diambil atau dikembalikan di hari itu, jadi pilih tanggal lain.
                 </div>
             @endif
 
