@@ -149,6 +149,22 @@ class Booking extends Model
                 ->where('submitted_at', '>', now()->subDay()));
     }
 
+    // Pesanan yang membuat unit tidak bisa dipesan orang lain di jadwal yang sama.
+    // Pesanan yang belum dibayar ikut mengunci selama batas waktunya belum lewat,
+    // atau selama pembayaran online-nya masih diproses (aturannya sama dengan scopeKedaluwarsa).
+    public function scopeMengunciUnit($query)
+    {
+        return $query->where(fn ($query) => $query
+            ->whereIn('status', ['waiting_verification', 'approved', 'ongoing'])
+            ->orWhere(fn ($query) => $query
+                ->where('status', 'pending_payment')
+                ->where(fn ($query) => $query
+                    ->where('hold_expires_at', '>', now())
+                    ->orWhereHas('payments', fn ($payments) => $payments
+                        ->where('status', 'pending')
+                        ->where('submitted_at', '>', now()->subDay())))));
+    }
+
     // Batalkan semua pesanan yang kedaluwarsa. Mengembalikan jumlah pesanan yang dibatalkan.
     public static function cancelExpired(): int
     {

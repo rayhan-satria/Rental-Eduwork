@@ -38,18 +38,7 @@ class CatalogController extends Controller
                     $booking
                         ->where('start_date', '<', $endDate)
                         ->where('end_date', '>', $startDate)
-                        ->where(function ($status) {
-                            $status->whereIn('status', [
-                                'waiting_verification',
-                                'approved',
-                                'ongoing',
-                            ])
-                            ->orWhere(function ($pending) {
-                                $pending
-                                    ->where('status', 'pending_payment')
-                                    ->where('hold_expires_at', '>', now());
-                            });
-                        });
+                        ->mengunciUnit();
                 });
             }
         };

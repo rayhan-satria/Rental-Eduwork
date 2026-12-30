@@ -16,6 +16,18 @@ return [
     'in' => ':attribute yang dipilih tidak valid.',
     'exists' => ':attribute yang dipilih tidak ditemukan.',
     'lowercase' => ':attribute harus huruf kecil semua.',
+    'date' => ':attribute harus berupa tanggal yang benar.',
+    'date_format' => 'Format :attribute tidak sesuai.',
+    'before_or_equal' => ':attribute tidak boleh setelah :date.',
+    'accepted' => ':attribute wajib disetujui.',
+    'current_password' => 'Password yang kamu masukkan salah.',
+    'after_or_equal' => ':attribute tidak boleh sebelum :date.',
+    'required_with' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi.',
+
+    'gte' => [
+        'numeric' => ':attribute minimal :value.',
+    ],
 
     'min' => [
         'numeric' => ':attribute minimal :min.',
@@ -59,6 +71,27 @@ return [
         'address' => 'Alamat',
         'ktp_image' => 'Foto KTP',
         'sim_image' => 'Foto SIM',
+        'agree_terms' => 'Ketentuan sewa',
+        'condition_notes' => 'Catatan kondisi',
+        'odometer' => 'Odometer',
+        'fuel_level' => 'Isi bensin',
+        'inspection_photo' => 'Foto kondisi motor',
+        'damage_description' => 'Deskripsi kerusakan',
+        'estimated_cost' => 'Estimasi biaya',
+        'final_cost' => 'Biaya final',
+        'verification_note' => 'Catatan verifikasi',
+        'current_password' => 'Password sekarang',
+        'min_price' => 'Harga minimum',
+        'max_price' => 'Harga maksimum',
+        'start_date' => 'Tanggal mulai',
+        'start_time' => 'Jam mulai',
+        'end_date' => 'Tanggal selesai',
+        'end_time' => 'Jam selesai',
+    ],
+
+    // Pengganti nilai di pesan, supaya tertulis "hari ini" dan bukan "today"
+    'values' => [
+        'start_date' => ['today' => 'hari ini'],
     ],
 
 ];

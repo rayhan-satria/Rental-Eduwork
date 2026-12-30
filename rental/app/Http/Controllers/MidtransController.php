@@ -14,6 +14,7 @@ class MidtransController extends Controller
     private const PESAN = [
         'lunas' => ['success', 'Pembayaran berhasil. Pesanan kamu sudah dikonfirmasi.'],
         'menunggu' => ['error', 'Pembayaran belum kami terima. Selesaikan pembayaran, lalu klik "Saya sudah bayar, cek status".'],
+        'batal' => ['error', 'Pembayaran sudah kami terima, tapi pesanan ini sudah dibatalkan. Hubungi admin lewat WhatsApp untuk pengembalian dana.'],
         'gagal' => ['error', 'Pembayaran online tidak selesai. Silakan coba lagi.'],
     ];
 
@@ -102,18 +103,22 @@ class MidtransController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 403);
 
-        $payment = $booking->payments()
+        // Semua pembayaran online dicek, karena customer bisa saja membayar lewat halaman yang lama
+        $payments = $booking->payments()
             ->where('payment_method', 'midtrans')
             ->whereNotNull('gateway_order_id')
             ->latest('id')
-            ->first();
+            ->get();
 
-        if (! $payment) {
+        if ($payments->isEmpty()) {
             return back()->with('error', 'Belum ada pembayaran online untuk pesanan ini.');
         }
 
-        $payment->setRelation('booking', $booking);
-        [$jenis, $pesan] = self::PESAN[$midtrans->sync($payment)];
+        $hasil = $payments->map(fn ($payment) => $midtrans->sync($payment->setRelation('booking', $booking)));
+
+        // Kalau salah satu sudah dibayar, itu yang dipakai. Kalau tidak, pakai yang terbaru.
+        $hasil = $hasil->first(fn ($status) => in_array($status, ['lunas', 'batal'], true)) ?? $hasil->first();
+        [$jenis, $pesan] = self::PESAN[$hasil];
 
         return redirect()->route('bookings.show', $booking)->with($jenis, $pesan);
     }

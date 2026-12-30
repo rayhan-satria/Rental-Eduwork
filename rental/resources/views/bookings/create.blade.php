@@ -13,7 +13,7 @@
     {{-- Header --}}
     <div class="mb-8">
         <a href="{{ route('motorcycles.show', $motorcycleUnit->motorcycle) }}"
-            class="text-sm text-teal-700 hover:underline">
+            class="text-sm text-teal-300 hover:underline">
             &larr; Kembali ke detail motor
         </a>
 
@@ -21,121 +21,56 @@
             Form Pemesanan
         </h1>
 
-        <p class="text-gray-600 mt-1">
+        <p class="text-zinc-400 mt-1">
             {{ $motorcycleUnit->motorcycle->brand }}
             {{ $motorcycleUnit->motorcycle->model }}
             ({{ $motorcycleUnit->license_plate }})
         </p>
     </div>
 
-    {{-- Identitas Penyewa --}}
-    <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
-
-        <div class="flex items-center justify-between mb-5">
-            <h2 class="text-xl font-semibold">
-                Identitas Penyewa
-            </h2>
-
-            <a href="{{ route('profile.edit') }}"
-                class="text-sm text-teal-700 hover:underline">
-                Edit Profil
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-            <div>
-                <label class="block text-sm font-semibold mb-1">Nama Lengkap</label>
-                <input type="text" value="{{ $user->name }}" readonly
-                    class="w-full rounded-lg border-gray-300 bg-gray-100 text-gray-600">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold mb-1">Email</label>
-                <input type="email" value="{{ $user->email }}" readonly
-                    class="w-full rounded-lg border-gray-300 bg-gray-100 text-gray-600">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold mb-1">Nomor Telepon</label>
-                <input type="text" value="{{ $user->phone_number ?? 'Belum diisi' }}" readonly
-                    class="w-full rounded-lg border-gray-300 bg-gray-100 text-gray-600">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold mb-1">Alamat</label>
-                <input type="text" value="{{ $user->address ?? 'Belum diisi' }}" readonly
-                    class="w-full rounded-lg border-gray-300 bg-gray-100 text-gray-600">
-            </div>
-
-        </div>
-
-        {{-- Dokumen Identitas --}}
-        <div class="mt-6 pt-5 border-t border-gray-200">
-
-            <h3 class="font-semibold mb-3">Dokumen Identitas</h3>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                <div class="flex items-center justify-between bg-gray-50 rounded-lg p-4">
-                    <span class="text-sm font-medium">Foto KTP</span>
-
-                    @if ($user->ktp_image)
-                        <span class="text-sm text-green-700 font-semibold">
-                            Sudah diunggah
-                        </span>
-                    @else
-                        <span class="text-sm text-red-600 font-semibold">
-                            Belum diunggah
-                        </span>
-                    @endif
-                </div>
-
-                <div class="flex items-center justify-between bg-gray-50 rounded-lg p-4">
-                    <span class="text-sm font-medium">Foto SIM</span>
-
-                    @if ($user->sim_image)
-                        <span class="text-sm text-green-700 font-semibold">
-                            Sudah diunggah
-                        </span>
-                    @else
-                        <span class="text-sm text-red-600 font-semibold">
-                            Belum diunggah
-                        </span>
-                    @endif
-                </div>
-
-            </div>
-
-            <div class="mt-4">
-                @if ($user->is_verified)
-                    <span class="inline-flex px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
-                        Akun Terverifikasi
-                    </span>
-
-                @elseif ($user->verification_note)
-                    <span class="inline-flex px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm font-semibold">
-                        Verifikasi Ditolak. Silahkan perbaiki di halaman profil
-                    </span>
-
-                @elseif (!$user->ktp_image || !$user->sim_image)
-                    <span class="inline-flex px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
-                        Dokumen Belum Lengkap. Silahkan perbaiki di halaman profil 
-                    </span>
-
-                @else
-                    <span class="inline-flex px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
-                        Menunggu Verifikasi
-                    </span>
+    {{-- Data penyewa: selalu diambil dari profil, jadi tidak perlu diisi lagi tiap memesan --}}
+    <div class="bg-zinc-900 border border-white/10 rounded-xl p-6 mb-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h2 class="text-sm text-zinc-400">Penyewa</h2>
+                <p class="mt-1 text-xl font-semibold">{{ $user->name }}</p>
+                <p class="mt-1 text-sm text-zinc-300 break-words">
+                    {{ $user->email }}@if ($user->phone_number) · {{ $user->phone_number }}@endif
+                </p>
+                @if ($user->address)
+                    <p class="mt-1 text-sm text-zinc-300">{{ $user->address }}</p>
                 @endif
             </div>
 
+            <a href="{{ route('profile.edit') }}" class="px-4 py-2 rounded-lg border border-white/25 text-sm font-semibold transition hover:bg-white/10">
+                Ubah di profil
+            </a>
         </div>
+
+        @if ($user->is_verified)
+            <p class="mt-4 text-sm text-zinc-400">
+                <span class="font-semibold text-emerald-300">Akun terverifikasi.</span>
+                Data ini dipakai otomatis untuk setiap pesanan.
+            </p>
+        @else
+            <div class="mt-4 rounded-lg bg-yellow-400/10 border border-yellow-400/30 p-4 text-sm text-yellow-200">
+                @if ($user->verification_note)
+                    <p class="font-semibold">Verifikasi ditolak</p>
+                    <p class="mt-1">Alasan: {{ $user->verification_note }}. Perbaiki di halaman profil, lalu unggah ulang.</p>
+                @elseif (! $user->phone_number || ! $user->address || ! $user->ktp_image || ! $user->sim_image)
+                    <p class="font-semibold">Profil belum lengkap</p>
+                    <p class="mt-1">Isi No. HP dan alamat, lalu unggah foto KTP dan SIM di halaman profil. Cukup sekali saja.</p>
+                @else
+                    <p class="font-semibold">Menunggu verifikasi admin</p>
+                    <p class="mt-1">KTP dan SIM kamu sedang diperiksa. Kamu bisa memesan setelah disetujui.</p>
+                @endif
+            </div>
+        @endif
     </div>
 
     {{-- Form Pemesanan --}}
     <form method="POST" action="{{ route('bookings.store') }}"
-        class="bg-white border border-gray-200 rounded-xl p-6">
+        class="bg-zinc-900 border border-white/10 rounded-xl p-6">
 
         @csrf
 
@@ -147,16 +82,16 @@
         </h2>
 
         @if ($errors->has('error'))
-            <div class="bg-red-100 text-red-700 rounded-lg p-3 text-sm mb-4">
+            <div class="bg-red-500/15 text-red-300 rounded-lg p-3 text-sm mb-4">
                 {{ $errors->first('error') }}
             </div>
         @endif
 
         {{-- Tanggal yang sudah dipesan untuk unit ini --}}
         @if ($bookedRanges->isNotEmpty())
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm mb-5">
-                <p class="font-semibold text-yellow-800">Unit ini sudah dipesan pada tanggal berikut:</p>
-                <ul class="mt-2 list-disc list-inside text-gray-700">
+            <div class="bg-yellow-400/10 border border-yellow-400/30 rounded-lg p-4 text-sm mb-5">
+                <p class="font-semibold text-yellow-200">Unit ini sudah dipesan pada tanggal berikut:</p>
+                <ul class="mt-2 list-disc list-inside text-zinc-300">
                     @foreach ($bookedRanges as $range)
                         <li>
                             {{ $range->start_date->translatedFormat('d M Y') }}
@@ -165,7 +100,7 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="mt-2 text-gray-600">Pilih tanggal di luar jadwal itu.</p>
+                <p class="mt-2 text-zinc-400">Pilih tanggal di luar jadwal itu.</p>
             </div>
         @endif
 
@@ -180,20 +115,20 @@
                     value="{{ old('start_date') }}"
                     min="{{ now()->format('Y-m-d') }}"
                     required
-                    class="w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500">
+                    class="w-full rounded-lg border-white/15 focus:border-teal-500 focus:ring-teal-500">
 
                 <input type="time" id="start_time" name="start_time"
                     value="{{ old('start_time') }}"
                     required
-                    class="w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500">
+                    class="w-full rounded-lg border-white/15 focus:border-teal-500 focus:ring-teal-500">
             </div>
 
             @error('start_date')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-300 text-sm mt-1">{{ $message }}</p>
             @enderror
 
             @error('start_time')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-300 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
@@ -208,25 +143,25 @@
                     value="{{ old('end_date') }}"
                     min="{{ now()->format('Y-m-d') }}"
                     required
-                    class="w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500">
+                    class="w-full rounded-lg border-white/15 focus:border-teal-500 focus:ring-teal-500">
 
                 <input type="time" id="end_time" name="end_time"
                     value="{{ old('end_time') }}"
                     required
-                    class="w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500">
+                    class="w-full rounded-lg border-white/15 focus:border-teal-500 focus:ring-teal-500">
             </div>
 
             @error('end_date')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-300 text-sm mt-1">{{ $message }}</p>
             @enderror
 
             @error('end_time')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-300 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
         {{-- Ringkasan Pesanan --}}
-        <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-6">
+        <div class="bg-zinc-800/60 border border-white/10 rounded-xl p-5 mb-6">
 
             <h2 class="text-lg font-semibold mb-3">
                 Ringkasan Pesanan
@@ -251,7 +186,7 @@
                 </p>
 
                 {{-- Diisi otomatis oleh script di bawah saat jadwal dipilih --}}
-                <div id="rincian-jadwal" class="text-gray-500"
+                <div id="rincian-jadwal" class="text-zinc-400"
                     data-harga="{{ (int) $motorcycleUnit->motorcycle->daily_price }}"
                     data-toleransi="{{ \App\Models\Setting::lateGraceMinutes() }}"
                     data-per-jam="{{ \App\Models\Setting::lateFeePerHour() }}"
@@ -264,14 +199,14 @@
         </div>
 
         <!-- Ketentuan Penyewaan -->
-        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-5 mb-6">
+        <div class="bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-5 mb-6">
             <h2 class="text-lg font-semibold mb-3">
                 Ketentuan Penyewaan
             </h2>
 
             <ol class="list-decimal list-inside text-sm space-y-1">
                 <li>Identitas Penyewa
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Penyewa wajib menggunakan identitas asli dan sesuai dengan data akun yang terdaftar. </li>
                         <li>Penyewa wajib mengunggah dokumen identitas berupa KTP dan SIM yang masih berlaku. </li>
                         <li>Booking hanya dapat dilakukan oleh akun yang sudah memenuhi persyaratan verifikasi. </li>
@@ -279,7 +214,7 @@
                 </li>
                  
                 <li>Pembayaran
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Penyewa wajib menyelesaikan pembayaran sesuai nominal dan metode yang ditentukan.</li>
                         <li>Pembayaran uang muka (DP) maupun pelunasan harus dilakukan sesuai ketentuan.</li>
                         <li>Bukti pembayaran wajib diunggah untuk proses verifikasi.</li>
@@ -288,7 +223,7 @@
                 </li>
                     
                 <li>Pengambilan Kendaraan
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Penyewa wajib mengambil motor sesuai jadwal yang telah disepakati.</li>
                         <li>Penyewa wajib memeriksa kondisi motor bersama petugas sebelum menerima kendaraan.</li>
                         <li>Kondisi awal kendaraan akan didokumentasikan melalui proses inspeksi bersama.</li>
@@ -296,7 +231,7 @@
                 </li>
 
                 <li>Penggunaan Kendaraan
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Motor hanya boleh digunakan oleh penyewa yang terdaftar.</li>
                         <li>Penyewa wajib menjaga dan menggunakan kendaraan secara bertanggung jawab.</li>
                         <li>Dilarang menggadaikan, menyewakan kembali, atau memindahtangankan kendaraan kepada pihak lain tanpa persetujuan pengelola.</li>
@@ -305,60 +240,70 @@
                 </li>
 
                 <li>Pengembalian Kendaraan
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Motor wajib dikembalikan sesuai tanggal dan waktu yang telah disepakati.</li>
                         <li>Keterlambatan pengembalian dapat dikenakan biaya tambahan sesuai ketentuan denda.</li>
-                        <li>Kondisi motor akan diperiksa kembali saat pengambilan.</li>
+                        <li>Kondisi motor akan diperiksa kembali saat pengembalian.</li>
                         <li>Kerusakan baru yang terjadi selama masa penyewaan dapat menjadi tanggung jawab penyewa setelah dilakukan pemeriksaan.</li>
                     </ul>
                 </li>
 
                 <li>Denda dan Kerusakan
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Keterlambatan pengembalian dikenakan biaya sesuai aturan tarif keterlambatan.</li>
                         <li>Kerusakan atau kehilangan kendaraan akibat kelalaian penyewa dapat dikenakan biaya ganti rugi berdasarkan hasil pemeriksaan.</li>
-                        <li>Biaya tambahan wajib diselesaikan sebelum transaki penyewaan dinyatakan selesai.</li>
+                        <li>Biaya tambahan wajib diselesaikan sebelum transaksi penyewaan dinyatakan selesai.</li>
                     </ul>
                 </li>
 
                 <li>Pembatalan dan Perubahan Jadwal
-                    <ul class="list-disc list-inside pl-5 text-gray-500">
+                    <ul class="list-disc list-inside pl-5 text-zinc-400">
                         <li>Pembatalan maupun perubahan jadwal booking mengikuti kebijakan yang berlaku.</li>
                         <li>Pengembalian uang (refund), jika ada, mengikuti ketentuan pengelola rental.</li>
                     </ul>
                 </li>
             </ol>
 
-            <p class="my-4 font-bold">Syarat dan Ketentuan lebih lengkap, silahkan kunjungi halaman berikut:</p>
+            <p class="my-4 font-bold">Syarat dan Ketentuan lebih lengkap, silakan kunjungi halaman berikut:</p>
             <a href="{{ route('terms.index') }}"
-                class="rounded-lg px-6 py-2 bg-teal-700 text-white font-semibold hover:bg-teal-800 transition"
+                class="rounded-lg px-6 py-2 bg-white text-zinc-950 font-semibold hover:bg-zinc-200 transition"
             >
                 Syarat dan Ketentuan
             </a>
 
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mt-4">
+            <div class="bg-yellow-400/10 border border-yellow-400/30 rounded-lg p-4 mt-4">
                 <label class="flex items-start gap-3">
                     <input 
                         type="checkbox"
                         name="agree_terms"
                         value="1"
                         required
-                        class="mt-1 rounded border-gray-300 text-teal-700 focus:ring-teal-500"
+                        class="mt-1 rounded border-white/15 text-teal-300 focus:ring-teal-500"
                     >
 
-                    <span class="text-sm text-gray-700">
+                    <span class="text-sm text-zinc-300">
                         Saya telah membaca, memahami, dan menyetujui seluruh ketentuan penyewaan yang berlaku.
                     </span>
                 </label>
+                @error('agree_terms')
+                    <p class="text-red-300 text-sm mt-2">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
         {{-- Tombol --}}
         <div class="flex justify-end">
-            <button type="submit"
-                class="w-full sm:w-auto py-3 px-6 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800 transition">
-                Pesan Sekarang
-            </button>
+            @if ($user->is_verified)
+                <button type="submit"
+                    class="w-full sm:w-auto py-3 px-6 rounded-lg bg-white text-zinc-950 font-semibold hover:bg-zinc-200 transition">
+                    Pesan Sekarang
+                </button>
+            @else
+                <a href="{{ route('profile.edit') }}"
+                    class="w-full sm:w-auto py-3 px-6 rounded-lg border border-white/25 font-semibold text-center hover:bg-white/10 transition">
+                    Buka profil untuk verifikasi
+                </a>
+            @endif
         </div>
 
     </form>
@@ -398,7 +343,7 @@
             aturBatas();
 
             if (!mulaiTgl.value || !mulaiJam.value || !selesaiTgl.value || !selesaiJam.value) {
-                tulis('Pilih tanggal dan jam untuk melihat durasi dan total harga.', 'text-gray-500');
+                tulis('Pilih tanggal dan jam untuk melihat durasi dan total harga.', 'text-zinc-400');
                 return;
             }
 
@@ -406,11 +351,11 @@
             var selesai = new Date(selesaiTgl.value + 'T' + selesaiJam.value);
 
             if (mulaiTgl.value + 'T' + mulaiJam.value < sekarang) {
-                tulis('Waktu mulai sudah lewat. Pilih jam setelah ' + jamSekarang + '.', 'text-red-600 font-semibold');
+                tulis('Waktu mulai sudah lewat. Pilih jam setelah ' + jamSekarang + '.', 'text-red-300 font-semibold');
                 return;
             }
             if (selesai <= mulai) {
-                tulis('Waktu selesai harus setelah waktu mulai.', 'text-red-600 font-semibold');
+                tulis('Waktu selesai harus setelah waktu mulai.', 'text-red-300 font-semibold');
                 return;
             }
 
@@ -420,7 +365,7 @@
 
             var totalMenit = Math.ceil((selesai - mulai) / 60000);
             if (totalMenit < 1440) {
-                tulis('Durasi sewa minimal 24 jam. Pilih waktu selesai paling cepat 1 hari setelah waktu mulai.', 'text-red-600 font-semibold');
+                tulis('Durasi sewa minimal 24 jam. Pilih waktu selesai paling cepat 1 hari setelah waktu mulai.', 'text-red-300 font-semibold');
                 return;
             }
 
@@ -447,15 +392,15 @@
                 html += '<p>Kelebihan ' + menitLebih + ' menit masih dalam toleransi, tidak dikenai biaya.</p>';
             }
 
-            html += '<p class="pt-1 border-t border-gray-200"><strong>Total: ' + rupiah(total) + '</strong></p>';
+            html += '<p class="pt-1 border-t border-white/10"><strong>Total: ' + rupiah(total) + '</strong></p>';
 
             if (biayaLebih > 0) {
-                html += '<p class="mt-2 p-2 rounded bg-yellow-50 border border-yellow-200 text-yellow-800">'
+                html += '<p class="mt-2 p-2 rounded bg-yellow-400/10 border border-yellow-400/30 text-yellow-200">'
                     + 'Lewat dari ' + hari + ' hari, setiap jam tambahan dikenai ' + rupiah(perJam)
                     + '. Lebih dari ' + batasJam + ' jam dihitung 1 hari penuh.</p>';
             }
 
-            tulis(html, 'text-gray-800 space-y-1');
+            tulis(html, 'text-zinc-100 space-y-1');
         }
 
         [mulaiTgl, mulaiJam, selesaiTgl, selesaiJam].forEach(function (el) {

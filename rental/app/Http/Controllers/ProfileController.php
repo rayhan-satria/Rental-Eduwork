@@ -17,7 +17,10 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
+        // Admin memakai kerangka halaman admin, customer memakai tampilan customer
+        $halaman = $request->user()->role === 'admin' ? 'profile.edit' : 'profile.customer';
+
+        return view($halaman, [
             'user' => $request->user(),
         ]);
     }
@@ -82,6 +85,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Riwayat pesanan harus tetap ada untuk laporan, jadi akunnya tidak bisa dihapus
+        if ($user->bookings()->exists() || $user->bookingInspections()->exists()) {
+            return back()->withErrors([
+                'password' => 'Akun ini punya riwayat pesanan, jadi tidak bisa dihapus. Hubungi admin kalau butuh bantuan.',
+            ], 'userDeletion');
+        }
 
         Auth::logout();
 
