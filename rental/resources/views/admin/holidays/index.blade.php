@@ -1,10 +1,7 @@
 <x-app-layout>
     <x-slot name="title">Hari Libur</x-slot>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Hari Libur</h2>
-            <a href="{{ route('admin.settings.edit') }}" class="text-sm font-medium text-teal-700 hover:underline">Kembali ke Pengaturan</a>
-        </div>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Hari Libur</h2>
     </x-slot>
 
     <div class="py-8">

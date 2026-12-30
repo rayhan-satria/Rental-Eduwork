@@ -4,6 +4,7 @@
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\BankAccountController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\TermsController as AdminTermsController;
 use App\Http\Controllers\Admin\HolidayController;
@@ -69,10 +70,14 @@ Route::middleware(['auth', 'admin'])
         Route::get('/', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        Route::patch('/customers/{user}/verify', [DashboardController::class, 'verifyCustomer'])
+        // Pelanggan: daftar dan verifikasi dokumen
+        Route::get('/customers', [CustomerController::class, 'index'])
+            ->name('customers.index');
+
+        Route::patch('/customers/{user}/verify', [CustomerController::class, 'verify'])
             ->name('customers.verify');
 
-        Route::patch('/customers/{user}/reject', [DashboardController::class, 'rejectCustomer'])
+        Route::patch('/customers/{user}/reject', [CustomerController::class, 'reject'])
             ->name('customers.reject');
 
         Route::resource('motorcycles', MotorcycleController::class)
