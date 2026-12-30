@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BankAccountController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\TermsController as AdminTermsController;
+use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\MotorcycleController;
 use App\Http\Controllers\Admin\MotorcycleUnitController;
@@ -85,6 +86,10 @@ Route::middleware(['auth', 'admin'])
             ->name('settings.edit');
         Route::put('/settings', [SettingController::class, 'update'])
             ->name('settings.update');
+
+        // Hari libur: rental tutup, motor tidak bisa diambil atau dikembalikan
+        Route::resource('holidays', HolidayController::class)
+            ->only(['index', 'store', 'destroy']);
 
         // Edit isi halaman Syarat dan Ketentuan
         Route::get('/terms', [AdminTermsController::class, 'edit'])

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Booking;
+use App\Services\HariLibur;
 use App\Models\MotorcycleUnit;
 use App\Services\MidtransService;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,9 @@ class BookingController extends Controller
             ->orderBy('start_date')
             ->get(['start_date', 'end_date']);
 
-        return view('bookings.create', compact('motorcycleUnit', 'bookedRanges'));
+        $holidays = HariLibur::upcoming();
+
+        return view('bookings.create', compact('motorcycleUnit', 'bookedRanges', 'holidays'));
     }
 
     public function store(Request $request)
@@ -119,6 +122,19 @@ class BookingController extends Controller
 
         if ($endAt->lessThanOrEqualTo($startAt)) {
             return back()->withInput()->withErrors(['end_date' => 'Waktu selesai harus setelah waktu mulai.']);
+        }
+
+        // Rental tutup di hari libur, jadi motor tidak bisa diambil atau dikembalikan
+        if ($libur = HariLibur::onDate($startAt)) {
+            return back()->withInput()->withErrors([
+                'start_date' => 'Rental libur di tanggal ini (' . $libur->name . '). Pilih tanggal ambil lain.',
+            ]);
+        }
+
+        if ($libur = HariLibur::onDate($endAt)) {
+            return back()->withInput()->withErrors([
+                'end_date' => 'Rental libur di tanggal ini (' . $libur->name . '). Pilih tanggal kembali lain.',
+            ]);
         }
 
         // 2. Hitung durasi rental

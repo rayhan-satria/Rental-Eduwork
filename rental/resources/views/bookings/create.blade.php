@@ -4,6 +4,8 @@
 
 @section('content')
 
+@include('partials.data-libur', ['holidays' => $holidays])
+
 @php
     $user = auth()->user();
 @endphp
@@ -104,6 +106,19 @@
             </div>
         @endif
 
+        {{-- Hari libur rental --}}
+        @if ($holidays->isNotEmpty())
+            <div class="bg-yellow-400/10 border border-yellow-400/30 rounded-lg p-4 text-sm mb-5">
+                <p class="font-semibold text-yellow-200">Rental libur di tanggal berikut:</p>
+                <ul class="mt-2 list-disc list-inside text-zinc-300">
+                    @foreach ($holidays as $holiday)
+                        <li>{{ $holiday->date_label }} ({{ $holiday->name }})</li>
+                    @endforeach
+                </ul>
+                <p class="mt-2 text-zinc-400">Motor tidak bisa diambil atau dikembalikan di hari libur, tapi sewa yang melewatinya tetap bisa.</p>
+            </div>
+        @endif
+
         {{-- Tanggal Mulai --}}
         <div class="mb-5">
             <label for="start_date" class="block font-semibold mb-2">
@@ -111,7 +126,7 @@
             </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input type="date" id="start_date" name="start_date"
+                <input type="date" data-kalender id="start_date" name="start_date"
                     value="{{ old('start_date') }}"
                     min="{{ now()->format('Y-m-d') }}"
                     required
@@ -139,7 +154,7 @@
             </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input type="date" id="end_date" name="end_date"
+                <input type="date" data-kalender id="end_date" name="end_date"
                     value="{{ old('end_date') }}"
                     min="{{ now()->format('Y-m-d') }}"
                     required
@@ -324,6 +339,13 @@
         var hariIni = sekarang.slice(0, 10);
         var jamSekarang = sekarang.slice(11, 16);
 
+        var daftarLibur = JSON.parse(document.getElementById('data-libur').textContent);
+
+        // Format tanggal YYYY-MM-DD bisa dibandingkan langsung sebagai teks
+        function liburPada(tanggal) {
+            return daftarLibur.find(function (l) { return tanggal >= l.mulai && tanggal <= l.selesai; });
+        }
+
         function rupiah(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
 
         function aturBatas() {
@@ -341,6 +363,16 @@
 
         function hitung() {
             aturBatas();
+
+            // Hari libur diberi tahu begitu tanggalnya dipilih, tanpa menunggu isian lain
+            if (mulaiTgl.value && liburPada(mulaiTgl.value)) {
+                tulis('Rental libur di tanggal ambil. Pilih tanggal lain.', 'text-red-300 font-semibold');
+                return;
+            }
+            if (selesaiTgl.value && liburPada(selesaiTgl.value)) {
+                tulis('Rental libur di tanggal kembali. Pilih tanggal lain.', 'text-red-300 font-semibold');
+                return;
+            }
 
             if (!mulaiTgl.value || !mulaiJam.value || !selesaiTgl.value || !selesaiJam.value) {
                 tulis('Pilih tanggal dan jam untuk melihat durasi dan total harga.', 'text-zinc-400');

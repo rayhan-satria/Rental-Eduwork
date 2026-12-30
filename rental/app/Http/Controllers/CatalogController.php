@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Motorcycle;
+use App\Services\HariLibur;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -72,7 +73,14 @@ class CatalogController extends Controller
             ->take(4)
             ->get();
 
-        return view('catalog.index', compact('motorcycles', 'heroMotorcycles'));
+        // Tanggal ambil atau kembali yang dicari jatuh di hari libur
+        $libur = $hasDateFilter
+            ? (HariLibur::onDate($startDate) ?? HariLibur::onDate($endDate))
+            : null;
+
+        $holidays = HariLibur::upcoming();
+
+        return view('catalog.index', compact('motorcycles', 'heroMotorcycles', 'libur', 'holidays'));
     }
 
     public function show(Motorcycle $motorcycle)

@@ -1,7 +1,10 @@
 <x-app-layout>
     <x-slot name="title">Pengaturan</x-slot>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Pengaturan</h2>
+        <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Pengaturan</h2>
+            <a href="{{ route('admin.holidays.index') }}" class="px-4 py-2 bg-teal-700 text-white text-sm rounded-md hover:bg-teal-800">Atur Hari Libur</a>
+        </div>
     </x-slot>
 
     <div class="py-8">
